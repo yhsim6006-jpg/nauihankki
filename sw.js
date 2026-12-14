@@ -1,5 +1,5 @@
 // 나의 한끼 서비스 워커: 처음 한 번 받아 두고 인터넷 없이도 열리게 해요.
-const CACHE = "nauihankki-11e8adf604";
+const CACHE = "nauihankki-1e81f67334";
 const FILES = ["./", "./fonts/pretendardvariable.css", "./fonts/woff2/PretendardVariable.woff2", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,7 +11,10 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  // 새 버전 확인 요청은 받아 둔 것 말고 항상 인터넷에서 가져와요
+  if (url.searchParams.has("upd")) return;
   if (req.mode === "navigate") {
     // 페이지는 인터넷이 되면 새 버전을, 안 되면 받아 둔 것을 보여 줘요
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return r; })
