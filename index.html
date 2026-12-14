@@ -264,12 +264,13 @@ textarea{min-height:96px;margin-top:10px}
     <button type="button" role="tab" id="tb-own" data-p="own" aria-selected="false">3. 직접 입력</button>
   </div>
   <div class="fpanel" id="fp-photo" role="tabpanel" hidden>
-    <p class="fhint">포장의 영양성분표를 찍으면 Claude가 숫자를 읽어 아래 칸을 채워요.</p>
+    <p class="fhint" id="fPhotoLead">포장의 영양성분표를 찍으면 Claude가 숫자를 읽어 아래 칸을 채워요.</p>
     <div class="ftools"><button class="btn" id="fPhoto" type="button" hidden>영양성분표 사진 고르기</button></div>
     <p class="fhint" id="fPhotoNo">지금 이 화면에서는 사진 읽기를 쓸 수 없어요. Claude에 로그인한 상태로 이 페이지를 열면 버튼이 나타나요. 로그인 없이는 식약처 검색이나 직접 입력을 쓰면 돼요.</p>
     <input id="fFile" type="file" accept="image/*" hidden>
+    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 10MB)를 내려받아요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
     <p class="fhint" id="fPhotoHint">사진 읽기는 Anthropic의 AI인 Claude가 하고, 쓰는 사람 본인의 Claude 사용량이 들어가요. 읽은 값은 틀릴 수 있으니 저장 전에 영양성분표와 맞춰 보세요.</p>
-    <p class="fhint">사진 읽기를 쓸 때는 Claude <a href="https://www.anthropic.com/aup" target="_blank" rel="noopener noreferrer">이용 정책</a>과 <a href="https://anthropic.com/legal/terms" target="_blank" rel="noopener noreferrer">이용약관</a>이 적용돼요. 이 페이지는 개인이 만든 무료 도구이고 Anthropic이 만들거나 보증한 것이 아니에요.</p>
+    <p class="fhint" id="fPhotoTerms">사진 읽기를 쓸 때는 Claude <a href="https://www.anthropic.com/aup" target="_blank" rel="noopener noreferrer">이용 정책</a>과 <a href="https://anthropic.com/legal/terms" target="_blank" rel="noopener noreferrer">이용약관</a>이 적용돼요. 이 페이지는 개인이 만든 무료 도구이고 Anthropic이 만들거나 보증한 것이 아니에요.</p>
   </div>
   <div class="fpanel" id="fp-mfds" role="tabpanel">
     <p class="fhint">포장 없는 식재료(닭가슴살, 고구마, 달걀 등)는 식약처 자료에서 골라요. 로그인 없이 돼요.</p>
@@ -726,10 +727,12 @@ $("fRes").addEventListener("click",e=>{
 const ftab=name=>{for(const t of ["photo","mfds","own"]){$("tb-"+t).setAttribute("aria-selected",String(t===name));$("fp-"+t).hidden=t!==name}};
 for(const t of ["photo","mfds","own"])$("tb-"+t).addEventListener("click",()=>ftab(t));
 drawRes();
-if(APP||WEB){ // 앱과 웹 앱에는 Claude 사진 읽기가 없어서 그 탭을 빼요
-  $("tb-photo").hidden=true;$("fp-photo").hidden=true;
-  $("tb-mfds").textContent="1. 식약처 검색";$("tb-own").textContent="2. 직접 입력";
-  $("fWays").textContent="넣는 방법은 두 가지예요.";
+if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어요
+  $("tb-photo").textContent="1. 사진으로 읽기";
+  $("fPhotoLead").textContent="포장의 영양성분표 사진을 찍거나 고르면, 숫자를 읽어 아래 칸을 채워요.";
+  $("fPhoto").hidden=false;$("fPhoto").textContent=APP?"영양성분표 사진 고르기":"영양성분표 사진 찍기·고르기";
+  for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
+  $("fOcrHint").hidden=false;
   $("storeNote").textContent=WEB?"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 사파리 방문 기록·웹사이트 데이터를 지우면 함께 지워져요. 아이폰에서는 홈 화면에 추가해서 쓰면 기록이 더 안전하게 남아요. 기기를 바꾸거나 혹시 모를 때를 위해 아래 '기록 복사'로 가끔 백업해 두세요.":"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 앱에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기에서는 이어지지 않고, 앱을 지우거나 앱 데이터를 지우면 함께 지워져요. 기기를 바꿀 때는 아래 '기록 복사'로 옮기세요.";
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
   $("form").previousElementSibling.textContent="입력하면 아래 식단표와 표가 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
@@ -747,7 +750,8 @@ const ASK=`사진은 식품 포장의 영양성분표예요. 표에 적힌 숫�
 $("fPhoto").addEventListener("click",()=>{if(!busy)$("fFile").click()});
 $("fFile").addEventListener("change",async()=>{
   const file=$("fFile").files&&$("fFile").files[0];$("fFile").value="";
-  if(!file||!sample||busy)return;
+  if(!file||busy)return;
+  if(!sample){if(APP||WEB)ocrRead(file);return}
   busy=true;$("fPhoto").disabled=true;fmsg("사진을 읽는 중이에요…");
   try{
     const blob=await shrink(file);
@@ -763,6 +767,113 @@ $("fFile").addEventListener("change",async()=>{
     fmsg(err&&err.code==="rate_limited"?"지금은 사진 읽기를 많이 써서 잠시 뒤에 다시 해 주세요.":err&&err.code==="not_granted"?"사진 읽기를 허용하지 않아서 읽지 못했어요. 직접 입력할 수 있어요.":"사진을 읽지 못했어요. 다시 해 보거나 직접 입력해 주세요.");
   }finally{busy=false;$("fPhoto").disabled=false}
 });
+
+// ---- 사진 속 영양성분표를 폰 안에서 읽기 (앱·웹 앱, Tesseract.js) ----
+const ocrURL=p=>new URL("ocr/"+p,location.href).href;
+let ocrW=null,ocrIdle=null,ocrLog=null;
+const loadScript=src=>new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=()=>no(new Error("load"));document.head.appendChild(el)});
+async function ocrWorker(){
+  clearTimeout(ocrIdle);
+  if(ocrW)return ocrW;
+  if(!window.Tesseract)await loadScript(ocrURL("tesseract.min.js"));
+  ocrW=await window.Tesseract.createWorker(["kor","eng"],1,{workerPath:ocrURL("worker.min.js"),corePath:ocrURL("core"),langPath:ocrURL("lang"),workerBlobURL:false,logger:m=>{if(ocrLog)ocrLog(m)}});
+  await ocrW.setParameters({tessedit_pageseg_mode:"4"}); // 한 단으로 된 표를 줄 단위로 읽기
+  return ocrW;
+}
+// 회색으로 바꾸고, 글자가 너무 작거나 크지 않게 크기를 맞춰요
+const ocrPrep=file=>new Promise((ok,no)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const mx=Math.max(img.width,img.height),sc=2400/mx;
+    const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const id=x.getImageData(0,0,c.width,c.height),a=id.data;
+    for(let i=0;i<a.length;i+=4){const v=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000;a[i]=a[i+1]=a[i+2]=v}
+    x.putImageData(id,0,0);ok(c);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("img"))};
+  img.src=url;
+});
+// 읽은 글자에서 열량·단백질·탄수화물·지방과 기준 양을 찾아요
+function parseLabel(raw){
+  let t=String(raw||"").replace(/\r/g,"");
+  t=t.replace(/([가-힣])[ \t]+(?=[가-힣])/g,"$1");
+  t=t.replace(/(\d)[ \t]*[,，][ \t]*(\d{3})(?!\d)/g,"$1$2");
+  t=t.replace(/(\d)[ \t]*[.·][ \t]*(\d)/g,"$1.$2");
+  t=t.replace(/(\d)[Oo](?=[\d\s]|[gk%])/g,"$10").replace(/(\d)[lI|](?=\d)/g,"$11");
+  const lines=t.split("\n"),N=v=>{const x=parseFloat(v);return isFinite(x)?x:null};
+  let kcal=null;
+  for(const ln of lines){if(/기준치|기준이므로|기준으로|필요열량/.test(ln))continue;
+    const m=/(\d+(?:\.\d+)?)\s*(?:k\s*c\s*a\s*[l1I|]|킬로칼로리)/i.exec(ln);if(m){kcal=N(m[1]);break}}
+  if(kcal===null){const m=/열량[^\d\n]{0,6}(\d+(?:\.\d+)?)/.exec(t);if(m)kcal=N(m[1])}
+  // 'g'가 9나 0으로 읽히는 일이 많아서(6g→69, 22g→220) 후보를 두 개 만들고,
+  // 같은 줄의 %(1일 기준치 비율)나 열량과 맞는 쪽을 골라요.
+  const DV={p:55,c:324,f:54};
+  const nut=(re,key)=>{
+    for(let i=0;i<lines.length;i++){const m=re.exec(lines[i]);if(!m)continue;
+      const rest=lines[i].slice(m.index+m[0].length);
+      const tk=/^[^\d\n]{0,5}?(\d+(?:\.\d+)?)(\s*[gq]|)/i.exec(rest)||(i+1<lines.length?/^[^\d\n]{0,5}?(\d+(?:\.\d+)?)(\s*[gq]|)/i.exec(lines[i+1]):null);
+      if(!tk)continue;
+      const raw=tk[1],full=N(raw),c=[full];
+      if(!tk[2]){let r2=raw;for(let k=0;k<2&&r2.length>=2&&/[90]$/.test(r2);k++){r2=r2.slice(0,-1).replace(/\.$/,"");const st=N(r2);if(st!==null&&!c.includes(st))c.push(st)}}
+      const pm=/(\d{1,3})\s*%/.exec(rest.slice(tk.index+tk[0].length));
+      let pick=null;
+      if(pm&&c.length>1){const want=+pm[1];const hit=c.filter(v=>Math.abs(v/DV[key]*100-want)<=1.6);if(hit.length===1)pick=hit[0]}
+      return {c,pick,g:!!tk[2]};
+    }
+    return null;
+  };
+  const R={p:nut(/단백질|[단딘]?백질/,"p"),c:nut(/탄수화물|수화물/,"c"),f:nut(/(?<![화스])지[방밤]/,"f")};
+  const choose=(r,alt)=>r?(r.pick!==null?r.pick:alt!==undefined?alt:(!r.g&&r.c.length>1&&/9$/.test(String(r.c[0]))?r.c[1]:r.c[0])):null;
+  let best=null;
+  if(kcal&&R.p&&R.c&&R.f){
+    for(const p of R.p.pick!==null?[R.p.pick]:R.p.c)for(const c of R.c.pick!==null?[R.c.pick]:R.c.c)for(const f of R.f.pick!==null?[R.f.pick]:R.f.c){
+      const pen=[[R.p,p],[R.c,c],[R.f,f]].reduce((a,[r,v])=>a+(r.c.length>1&&!r.g&&v===r.c[0]&&/9$/.test(String(v))?kcal*0.03:0),0);
+      const d=Math.abs(p*4+c*4+f*9-kcal)+pen;if(!best||d<best.d)best={d,p,c,f}}
+    if(best&&best.d>Math.max(40,kcal*0.3))best=null;
+  }
+  const p=best?best.p:choose(R.p),c=best?best.c:choose(R.c),f=best?best.f:choose(R.f);
+  let unit="",m;
+  if((m=/1회(?:제공량|섭취량)?\s*(\d+(?:\.\d+)?)\s*(g|ml|㎖)/i.exec(t)))unit="1회 제공량 "+m[1]+m[2].toLowerCase().replace("㎖","ml");
+  else if((m=/총내용량\s*(\d+(?:\.\d+)?)\s*(g|ml|㎖)/i.exec(t)))unit="총 내용량 "+m[1]+m[2].toLowerCase().replace("㎖","ml");
+  else if((m=/(\d+(?:\.\d+)?)\s*(g|ml|㎖)\s*당/i.exec(t)))unit=m[1]+m[2].toLowerCase().replace("㎖","ml")+"당";
+  return {kcal,p,c,f,unit};
+}
+async function ocrRead(file){
+  busy=true;$("fPhoto").disabled=true;fmsg("사진을 준비하는 중이에요…");
+  ocrLog=m=>{
+    if(m.status==="recognizing text")fmsg("글자를 읽는 중이에요… "+Math.round((m.progress||0)*100)+"%");
+    else if(/load|initializ/.test(m.status||""))fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번은 내려받느라 조금 걸려요)")+"…");
+  };
+  try{
+    const canvas=await ocrPrep(file);
+    const w=await ocrWorker();
+    const cnt=x=>[x.kcal,x.p,x.c,x.f].filter(y=>y!==null).length;
+    const {data}=await w.recognize(canvas);
+    let v=parseLabel(data&&data.text);
+    if(cnt(v)<3){ // 덜 읽혔으면 다른 방식(알아서 나눠 읽기)으로 한 번 더 읽고 더 많이 읽은 쪽을 써요
+      await w.setParameters({tessedit_pageseg_mode:"3"});
+      try{const r2=await w.recognize(canvas);const v2=parseLabel(r2.data&&r2.data.text);if(cnt(v2)>cnt(v))v=v2;else if(!v.unit)v.unit=v2.unit}
+      finally{await w.setParameters({tessedit_pageseg_mode:"4"})}
+    }
+    const got=[v.kcal,v.p,v.c,v.f].filter(x=>x!==null).length;
+    if(v.kcal===null&&v.p===null){fmsg("영양성분표의 숫자를 찾지 못했어요. 표가 화면에 꽉 차고 밝게 나오게 다시 찍거나, 식약처 검색이나 직접 입력을 써 주세요.");return}
+    const miss=[["열량",v.kcal],["단백질",v.p],["탄수화물",v.c],["지방",v.f]].filter(([,x])=>x===null).map(([n])=>n);
+    const notes=["사진에서 읽은 값이에요. 폰 안에서 글자를 읽어서 틀릴 수 있으니, 저장 전에 영양성분표와 꼭 맞춰 보세요."];
+    if(miss.length)notes.push("못 읽은 칸("+miss.join(", ")+")은 직접 넣어 주세요.");
+    if(v.kcal&&v.p!==null&&v.c!==null&&v.f!==null){const est=v.p*4+v.c*4+v.f*9;if(Math.abs(est-v.kcal)>Math.max(40,v.kcal*0.35))notes.push("열량과 성분 합이 잘 맞지 않아요. 숫자 하나가 잘못 읽혔을 수 있어요.")}
+    notes.push("식품 이름도 넣어 주세요.");
+    editId=null;
+    openForm({name:"",unit:v.unit.slice(0,20),k:v.kcal===null?"":v.kcal,p:v.p===null?"":v.p,c:v.c===null?"":v.c,f:v.f===null?"":v.f,meal:0,qty:1},notes.join(" "));
+    fmsg(got+"개 값을 읽었어요"+(v.unit?" ("+v.unit+" 기준)":"")+". 확인하고 넣을 식사를 고른 뒤 저장해 주세요.");
+  }catch(err){
+    fmsg(err&&err.message==="img"?"사진을 열지 못했어요. 다른 사진으로 해 보세요.":"글자를 읽지 못했어요. 인터넷이 되는 곳에서 한 번 더 해 보거나, 직접 입력해 주세요.");
+    try{if(ocrW){ocrW.terminate();ocrW=null}}catch(e){}
+  }finally{
+    ocrLog=null;busy=false;$("fPhoto").disabled=false;
+    clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{if(ocrW&&!busy){ocrW.terminate();ocrW=null}},90000);
+  }
+}
 drawFoods();
 (async()=>{try{
   const w=window.claude;if(!w||typeof w.use!=="function")return;

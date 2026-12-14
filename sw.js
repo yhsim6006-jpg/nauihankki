@@ -1,5 +1,5 @@
 // 나의 한끼 서비스 워커: 처음 한 번 받아 두고 인터넷 없이도 열리게 해요.
-const CACHE = "nauihankki-0a336de415";
+const CACHE = "nauihankki-1107b81e2c";
 const FILES = ["./", "./fonts/pretendardvariable.css", "./fonts/woff2/PretendardVariable.woff2", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -18,5 +18,9 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("./index.html")));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
+  // 나머지 파일(글자 읽는 도구 포함)은 받아 둔 게 있으면 그걸, 없으면 받아서 보관해요
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return r;
+  })));
 });
