@@ -269,7 +269,7 @@ textarea{min-height:96px;margin-top:10px}
     <div class="ftools"><button class="btn" id="fPhoto" type="button" hidden>영양성분표 사진 고르기</button></div>
     <p class="fhint" id="fPhotoNo">지금 이 화면에서는 사진 읽기를 쓸 수 없어요. Claude에 로그인한 상태로 이 페이지를 열면 버튼이 나타나요. 로그인 없이는 식약처 검색이나 직접 입력을 쓰면 돼요.</p>
     <input id="fFile" type="file" accept="image/*" hidden>
-    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 40MB)를 내려받으니 와이파이에서 해 보세요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
+    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
     <p class="fhint" id="fPhotoHint">사진 읽기는 Anthropic의 AI인 Claude가 하고, 쓰는 사람 본인의 Claude 사용량이 들어가요. 읽은 값은 틀릴 수 있으니 저장 전에 영양성분표와 맞춰 보세요.</p>
     <p class="fhint" id="fPhotoTerms">사진 읽기를 쓸 때는 Claude <a href="https://www.anthropic.com/aup" target="_blank" rel="noopener noreferrer">이용 정책</a>과 <a href="https://anthropic.com/legal/terms" target="_blank" rel="noopener noreferrer">이용약관</a>이 적용돼요. 이 페이지는 개인이 만든 무료 도구이고 Anthropic이 만들거나 보증한 것이 아니에요.</p>
   </div>
@@ -738,7 +738,7 @@ if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어�
   $("fPhoto").hidden=false;$("fPhoto").textContent="영양성분표 사진 찍기·고르기";
   for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
   $("fOcrHint").hidden=false;
-  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 40MB)를 내려받으니 와이파이에서 해 보세요.","");
+  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요.","");
   $("storeNote").textContent=WEB?"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 사파리 방문 기록·웹사이트 데이터를 지우면 함께 지워져요. 아이폰에서는 홈 화면에 추가해서 쓰면 기록이 더 안전하게 남아요. 기기를 바꾸거나 혹시 모를 때를 위해 아래 '기록 복사'로 가끔 백업해 두세요.":"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 앱에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기에서는 이어지지 않고, 앱을 지우거나 앱 데이터를 지우면 함께 지워져요. 기기를 바꿀 때는 아래 '기록 복사'로 옮기세요.";
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
   $("form").previousElementSibling.textContent="입력하면 아래 식단표와 표가 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
@@ -781,11 +781,12 @@ const loadScript=src=>new Promise((ok,no)=>{const el=document.createElement("scr
 // 큰 모델 파일을 받으면서 몇 %인지 알려 줘요
 async function fetchBuf(name,onp){
   const r=await fetch(ocrURL(name));if(!r.ok)throw new Error("load");
-  const len=+r.headers.get("content-length")||0;
+  const len=+r.headers.get("content-length")||0,zip=!!r.headers.get("content-encoding");
   if(!r.body||!len||!onp)return new Uint8Array(await r.arrayBuffer());
-  const rd=r.body.getReader(),buf=new Uint8Array(len);let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;if(got+value.length>buf.length)return new Uint8Array(await new Response(new Blob([buf.subarray(0,got),value])).arrayBuffer());buf.set(value,got);got+=value.length;onp(got/len)}
-  return got===len?buf:buf.subarray(0,got);
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(Math.min(0.99,got/(zip?len*1.2:len)))} // 압축돼 오면 크기를 어림잡아요
+  const buf=new Uint8Array(got);let o=0;for(const x of parts){buf.set(x,o);o+=x.length}
+  onp(1);return buf;
 }
 async function ocrEngine(){
   clearTimeout(ocrIdle);
@@ -958,7 +959,7 @@ function parseLabel(raw){
 async function ocrRead(file){
   busy=true;$("fPhoto").disabled=true;fmsg("사진을 준비하는 중이에요…");
   ocrLog=m=>{
-    if(m.status==="load")fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번만 약 40MB를 내려받아요)")+"… "+Math.round((m.progress||0)*100)+"%");
+    if(m.status==="load")fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번만 약 20MB를 내려받아요)")+"… "+Math.round((m.progress||0)*100)+"%");
     else if(m.status==="init")fmsg("글자 읽는 도구를 켜는 중이에요…");
     else if(m.status==="read")fmsg("글자를 읽는 중이에요… "+Math.round((m.progress||0)*100)+"%");
   };
