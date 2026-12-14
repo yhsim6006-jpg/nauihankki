@@ -38,7 +38,9 @@ b,.goal b,.energy b,.time,.nums,.row .lab b,.pt td,.shop li span:last-child,.wli
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 [hidden]{display:none!important}
 .form label[hidden]{display:none}
-.form label.full{grid-column:1/-1}
+.form label.full,.form .full{grid-column:1/-1}
+#snRec{align-self:end;min-height:46px}
+#snNote{margin:0}
 .form label,.fform label,.fsearch label,.wform label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--text-sub)}
 .form input,.form select,.fform input,.fform select,.fsearch input,.wform input,textarea{font-size:16px;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:var(--field);color:var(--text-main);width:100%;transition:border-color .2s,background .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
 .form select,.fform select{background-image:linear-gradient(45deg,transparent 50%,var(--text-sub) 50%),linear-gradient(135deg,var(--text-sub) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
@@ -397,12 +399,27 @@ body.lock{overflow:hidden}
     <label id="l-wmin">근력 시간 (분)<input id="f-wmin" type="number" inputmode="numeric" min="10" max="180" step="5"></label>
     <label id="l-wint">근력 강도<select id="f-wint"><option value="1">가볍게 (맨몸)</option><option value="2">보통 (일반 헬스)</option><option value="3">힘들게 (고중량)</option></select></label>
     <label>내 기초대사량 (kcal, 선택)<input id="f-bmr" type="number" inputmode="numeric" min="800" max="4000" step="10" placeholder="비우면 자동 계산"></label>
-    <label>하루 식사 횟수<select id="f-n"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option></select></label>
-    <label id="l-snack">간식 (식사 1~2번일 때)<select id="f-snack"><option value="yo">요거트 + 쉐이크</option><option value="sh">단백질 쉐이크만</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option><option value="none">간식 없음</option></select></label>
+    <label>하루 식사 횟수<select id="f-n"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
     <label id="l-m1">식사 1 시간<input id="f-m1" type="time"></label>
     <label id="l-m2">식사 2 시간<input id="f-m2" type="time"></label>
     <label id="l-m3">식사 3 시간<input id="f-m3" type="time"></label>
     <label id="l-m4">식사 4 시간<input id="f-m4" type="time"></label>
+    <label id="l-m5">식사 5 시간<input id="f-m5" type="time"></label>
+    <label>하루 간식 횟수<select id="f-sc"><option value="0">0번</option><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
+    <button class="btn" type="button" id="snRec">간식 추천 시간으로</button>
+    <label id="l-t1">간식 1 시간<input id="f-t1" type="time"></label>
+    <label id="l-y1">간식 1 종류<select id="f-y1"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+    <label id="l-t2">간식 2 시간<input id="f-t2" type="time"></label>
+    <label id="l-y2">간식 2 종류<select id="f-y2"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+    <label id="l-t3">간식 3 시간<input id="f-t3" type="time"></label>
+    <label id="l-y3">간식 3 종류<select id="f-y3"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+    <label id="l-t4">간식 4 시간<input id="f-t4" type="time"></label>
+    <label id="l-y4">간식 4 종류<select id="f-y4"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+    <label id="l-t5">간식 5 시간<input id="f-t5" type="time"></label>
+    <label id="l-y5">간식 5 종류<select id="f-y5"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+    <label>쉐이크 1회 단백질 (g)<input id="f-shp" type="number" inputmode="numeric" min="5" max="60" step="1"></label>
+    <label>쉐이크 1회 칼로리 (kcal)<input id="f-shk" type="number" inputmode="numeric" min="30" max="400" step="5"></label>
+    <p class="mini full" id="snNote">추천 시간은 식사와 운동 사이 빈 시간을 고르게 나눠서 정해요. 운동 전·후 쉐이크는 운동하는 날 자동으로 들어가요. 쉐이크 값은 제품 라벨의 1회 제공량을 넣어 주세요.</p>
   </form>
     <div class="res"><span>하루 목표 (운동하는 날)</span><b><span id="gk">-</span>kcal, 단백질 <span id="gp">-</span></b><small>쉬는 날 <span id="gkr">-</span>kcal, 예상 감량 속도 <span id="gr">-</span></small></div>
   <div class="energy" id="energy" hidden>
@@ -529,19 +546,50 @@ const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
 const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={bmr:"",sex:"m",age:35,ht:173,wt:75,gw:"",act:"1.2",days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"20",cint:"2",wmin:"40",wint:"2",snack:"yo",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:""};
-const PRE={1:["13:00"],2:["12:30","20:00"],3:["08:00","12:30","19:30"],4:["08:00","12:00","16:00","20:00"]};
+const DEF={bmr:"",sex:"m",age:35,ht:173,wt:75,gw:"",act:"1.2",days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"20",cint:"2",wmin:"40",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
+const PRE={1:["13:00"],2:["12:30","20:00"],3:["08:00","12:30","19:30"],4:["08:00","12:00","16:00","20:00"],5:["07:30","10:30","13:30","16:30","20:00"]};
 const FIELDS=Object.keys(DEF);
 const TIME=/^\d{2}:\d{2}$/;
+const toMin=t=>{if(!TIME.test(t))return null;const[h,m]=t.split(":").map(Number);return h*60+m};
+const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const fix=o=>{const s={...DEF};if(o&&typeof o==="object"){for(const k of FIELDS)if(o[k]!==undefined&&o[k]!==null&&String(o[k]).length<8)s[k]=String(o[k]);
   // 예전 기록: 운동 시간 하나만 있던 때는 근력 운동으로 옮겨요
-  if(o.etype===undefined&&o.dur!==undefined&&+o.dur>0){s.etype="weight";s.wmin=String(Math.round(+o.dur))}}return s};
+  if(o.etype===undefined&&o.dur!==undefined&&+o.dur>0){s.etype="weight";s.wmin=String(Math.round(+o.dur))}
+  // 예전 기록: 식사 1~2번이면 아침 쉐이크와 간식 1번이 자동으로 들어갔어요. 같은 모양으로 옮겨요.
+  if(o.sc===undefined){const n=+s.n||2;s.sc=n<=2?"2":"0";s.y1="sh";s.y2=o.snack==="none"?"sh":(SNKT[o.snack]?o.snack:"yo");if(o.snack==="none"&&n<=2)s.sc="1"}}
+  for(let i=1;i<=5;i++){if(!SNKT[s["y"+i]])s["y"+i]="sh";if(s["t"+i]&&toMin(s["t"+i])===null)s["t"+i]=""}
+  return s};
 // 운동 강도(MET): 가볍게, 보통, 힘들게
 const MET={c:[0,3.5,5,8],w:[0,3.5,5,6]};
 const exParts=s=>{const t=s.etype,c=t!=="weight",w=t!=="cardio";return {c,w,cm:c?+s.cmin:0,wm:w?+s.wmin:0}};
 const exDur=s=>{const e=exParts(s);return (e.cm||0)+(e.wm||0)};
 // 간식 종류: 이름, 메모, 칼로리, 단백질
-const SNK={yo:["플레인 요거트 200g + 단백질 쉐이크 1회","너무 되직하면 물이나 아몬드음료 조금",270,31],sh:["단백질 쉐이크 1회","물이나 무가당 두유·아몬드음료에",130,25],gy:["그릭요거트 150g","무가당으로 고르세요",150,15],egg:["삶은 달걀 2개","미리 삶아 두면 편해요",150,12],soy:["무가당 두유 1팩 (190ml)","단백질이 많은 제품이면 더 좋아요",110,7]};
+const SNKT={sh:1,yo:1,gy:1,egg:1,soy:1};
+// 쉐이크 1회 값: 내 정보에 넣은 제품 값 (비었거나 이상하면 단백질 25g, 130kcal)
+const SH0={k:130,p:25};
+const shOf=s=>{const p=+s.shp,k=+s.shk;return {p:p>=5&&p<=60?Math.round(p):SH0.p,k:k>=30&&k<=400?Math.round(k):SH0.k}};
+const SNK=(t,s)=>{const S=shOf(s);return ({yo:["플레인 요거트 200g + 단백질 쉐이크 1회","너무 되직하면 물이나 아몬드음료 조금",140+S.k,6+S.p],sh:["단백질 쉐이크 1회","물이나 무가당 두유·아몬드음료에",S.k,S.p],gy:["그릭요거트 150g","무가당으로 고르세요",150,15],egg:["삶은 달걀 2개","미리 삶아 두면 편해요",150,12],soy:["무가당 두유 1팩 (190ml)","단백질이 많은 제품이면 더 좋아요",110,7]})[t]||null};
+// 간식 추천 시간: 일어난 뒤부터 밤까지, 식사·운동 전후 쉐이크 사이 빈 시간을 고르게 나눠요 (운동하는 동안은 빼요)
+function recSnacks(s,cnt){
+  const n=Math.min(5,Math.max(1,+s.n||2)),wake=toMin(s.wake),st=toMin(s.ex),en=st+exDur(s);
+  const ms=[];for(let i=1;i<=n;i++){const m=toMin(s["m"+i]);if(m!==null)ms.push(m)}
+  if(wake===null||!ms.length||!cnt)return [];
+  const ev=[...ms];const ex=+s.days>0&&st!==null;
+  if(ex){ev.push(st-40,en+15)}
+  ev.sort((a,b)=>a-b);
+  const last=Math.max(...ev),end=Math.min(23*60,last+150);
+  const gaps=[];let prev=wake;
+  for(const e of ev){if(e>prev)gaps.push({a:prev,b:e,k:0,ex:ex&&prev===st-40&&e===en+15});prev=Math.max(prev,e)}
+  if(end>prev+60)gaps.push({a:prev,b:end,k:0,end:1});
+  const use=gaps.filter(g=>!g.ex&&g.b-g.a>=60);if(!use.length)return [];
+  for(let i=0;i<cnt;i++){let best=null,bv=-1;for(const g of use){const v=(g.b-g.a)/(g.k+2);if(v>bv){bv=v;best=g}}best.k++}
+  const out=[];
+  for(const g of use)for(let j=1;j<=g.k;j++){
+    // 끝 구간(마지막 먹은 뒤 밤)은 고르게 나누되 너무 늦지 않게
+    const t=g.end?g.a+(g.b-g.a)*j/(g.k+1)*0.9:g.a+(g.b-g.a)*j/(g.k+1);
+    out.push(Math.round(t/15)*15)}
+  return out.sort((a,b)=>a-b).map(fmt);
+}
 const firstRun=get("dp-set",null)===null;
 let set=fix(get("dp-set",null));
 let d=new Date();
@@ -550,8 +598,6 @@ let dkey="dp-chk-"+dk(d);
 let done=get(dkey,{});if(!done||typeof done!=="object")done={};
 let day=get("dp-tab",d.getDay()===0?"rest":"work");if(!["work","rest"].includes(day))day="work";
 const r5=g=>Math.round(g/5)*5,r10=g=>Math.round(g/10)*10,r50=g=>Math.round(g/50)*50;
-const toMin=t=>{if(!TIME.test(t))return null;const[h,m]=t.split(":").map(Number);return h*60+m};
-const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const F=[
   ["닭가슴살",23,109],["닭다리살 (껍질 제거)",19,120],["소고기 우둔·홍두깨",21,130],["돼지 안심",22,115],
   ["연어",20,200],["흰살생선 (광어·대구)",19,90],["새우",20,90],["오징어",18,90],
@@ -560,7 +606,7 @@ const F=[
 const SH={k:130,p:25};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const num=(v,mx)=>{const x=+v;return isFinite(x)&&x>=0&&x<=mx?Math.round(x*10)/10:0};
-const fixFood=o=>o&&typeof o==="object"&&typeof o.name==="string"&&o.name.trim()?{id:String(o.id||Date.now()+Math.random()).slice(0,24),name:o.name.trim().slice(0,30),unit:String(o.unit||"").slice(0,20),k:num(o.k,2000),p:num(o.p,200),c:num(o.c,400),f:num(o.f,200),meal:Math.min(4,Math.max(0,Math.round(+o.meal||0))),qty:[0.5,1,1.5,2,3].includes(+o.qty)?+o.qty:1}:null;
+const fixFood=o=>o&&typeof o==="object"&&typeof o.name==="string"&&o.name.trim()?{id:String(o.id||Date.now()+Math.random()).slice(0,24),name:o.name.trim().slice(0,30),unit:String(o.unit||"").slice(0,20),k:num(o.k,2000),p:num(o.p,200),c:num(o.c,400),f:num(o.f,200),meal:Math.min(5,Math.max(0,Math.round(+o.meal||0))),qty:[0.5,1,1.5,2,3].includes(+o.qty)?+o.qty:1}:null;
 const fixFoods=a=>Array.isArray(a)?a.slice(0,30).map(fixFood).filter(Boolean):[];
 let foods=fixFoods(get("dp-foods",[]));
 
@@ -575,7 +621,7 @@ function calc(s){
   if(ex.w&&!(ex.wm>=10&&ex.wm<=180))return {err:"근력 운동 시간은 10~180분 사이로 넣어 주세요."};
   if(byKg&&!(wk>=0.1&&wk<=5))return {err:"일주일 감량 목표는 0.1~5kg 사이로 넣어 주세요. 처음이라면 주 0.5kg 안팎을 권해요."};
   const def=byKg?Math.round(wk*7700/7):(+s.goal||0); // 체지방 1kg ≈ 7,700kcal
-  const n=Math.min(4,Math.max(1,+s.n||2));
+  const n=Math.min(5,Math.max(1,+s.n||2));
   const mk=["wake","ex"];for(let i=1;i<=n;i++)mk.push("m"+i);
   for(const k of mk)if(toMin(s[k])===null)return {err:"시간 칸을 모두 입력해 주세요."};
   for(let i=2;i<=n;i++)if(toMin(s["m"+i])<=toMin(s["m"+(i-1)]))return {err:"식사 "+i+" 시간은 식사 "+(i-1)+"보다 늦게 넣어 주세요."};
@@ -607,37 +653,36 @@ function calc(s){
 }
 
 function build(type,s,r){
-  const n=Math.min(4,Math.max(1,+s.n||2));
+  const n=Math.min(5,Math.max(1,+s.n||2));
   const wake=toMin(s.wake),st=toMin(s.ex),en=st+exDur(s);
+  const SH=shOf(s),sc=Math.min(5,Math.max(0,+s.sc||0)),rec=recSnacks(s,sc);
   const ms=[];for(let i=1;i<=n;i++)ms.push(toMin(s["m"+i]));
   const kT=type==="rest"?r.Tr:r.T;
   const fixed=[];
   const shake=(key,m,lab,what,note,k,p,opt)=>({key,m,lab,what,note,k,p,opt});
-  const snackAt=n===1?ms[0]+240:n===2?Math.round((ms[0]+ms[1])/2):null;
-  const sn=SNK[s.snack];
-  const YO=sn?["snack",snackAt,"간식",...sn]:null;
+  // 간식: 넣은 시간이 없으면 추천 시간으로
+  const snacks=[];
+  for(let i=1;i<=sc;i++){const t=toMin(s["t"+i])??toMin(rec[i-1]||"");const sn=SNK(s["y"+i],s);if(t!==null&&sn)snacks.push(shake(i===1?"snack":"s"+i,t,"간식"+(sc>1?" "+i:""),...sn))}
   if(type!=="rest"){
-    if(n<=2&&st-wake>=180)fixed.push(shake("bf",wake+30,"아침","단백질 쉐이크 1회","물이나 무가당 두유·아몬드음료에",SH.k,SH.p));
-    fixed.push(shake("pre",st-40,"운동 전","단백질 쉐이크 1회 + 바나나 반 개","운동 30~40분 전",180,26));
+    fixed.push(shake("pre",st-40,"운동 전","단백질 쉐이크 1회 + 바나나 반 개","운동 30~40분 전",SH.k+50,SH.p+1));
     fixed.push(shake("dur",st,"운동 중","물",s.etype==="cardio"?"중간중간 조금씩":"세트 사이에 조금씩",0,0));
     if(!ms.some(m=>m>=en&&m-en<=60))fixed.push(shake("post",en+15,"운동 후","단백질 쉐이크 1회","운동 끝나고 바로",SH.k,SH.p));
-    if(YO&&snackAt!==null&&snackAt<1320&&!(snackAt>=st-90&&snackAt<=en+60))fixed.push(shake(...YO));
-  }else{
-    if(n<=2)fixed.push(shake("bf",wake+30,"아침","단백질 쉐이크 1회","물이나 무가당 두유·아몬드음료에",SH.k,SH.p));
-    if(YO&&snackAt!==null&&snackAt<1320)fixed.push(shake(...YO));
-  }
-  const need=n*350;
-  let list=fixed,remK=0;
-  for(const drop of [null,"snack","bf"]){
-    if(drop)list=list.filter(x=>x.key!==drop);
+    // 운동하는 동안에 잡힌 간식은 운동하는 날엔 빼요
+    for(const x of snacks)if(!(x.m>st-30&&x.m<en+10))fixed.push(x);
+  }else fixed.push(...snacks);
+  const need=n*(n<=3?350:n===4?300:260);
+  let list=fixed,remK=0;const dropped=[];
+  // 칼로리가 모자라면 운동 후 쉐이크, 그다음 늦은 간식부터 빼요
+  for(const drop of [null,"post","s5","s4","s3","s2","snack"]){
+    if(drop&&list.some(x=>x.key===drop)){list=list.filter(x=>x.key!==drop);dropped.push(drop)}
     remK=kT-list.reduce((a,x)=>a+x.k,0);
     if(remK>=need)break;
   }
-  for(const k of ["bf","snack","post"])if(r.P-list.reduce((a,x)=>a+x.p,0)<60)list=list.filter(x=>x.key!==k);
+  if(r.P-list.reduce((a,x)=>a+x.p,0)<n*20&&list.some(x=>x.key==="post")){list=list.filter(x=>x.key!=="post")}
   remK=kT-list.reduce((a,x)=>a+x.k,0);
   const fp=list.reduce((a,x)=>a+x.p,0);
   const remP=Math.max(n*20,r.P-fp-n*3);
-  const W={1:[1],2:[.55,.45],3:[.3,.4,.3],4:[.25,.25,.25,.25]}[n];
+  const W={1:[1],2:[.55,.45],3:[.3,.4,.3],4:[.25,.25,.25,.25],5:[.2,.2,.2,.2,.2]}[n];
   const pMin=n<=2?25:20,rCap=n===1?420:320;
   const ps0=W.map(w=>Math.max(pMin,Math.ceil(remP*w/5)*5));
   const mine=ps0.map((_,i)=>foods.filter(f=>f.meal===i+1));
@@ -669,11 +714,17 @@ function build(type,s,r){
   if(type==="work")out.push(shake("ion",st+5,"운동 중","이온음료 500ml","땀을 많이 흘리거나 운동이 길어지는 날만 · 마시면 체크",125,0,1));
   out.push(shake("opt",ms[n-1]+90,"출출하면","단백질 쉐이크 1회","식사를 적게 먹은 날만",SH.k,SH.p,1));
   out.sort((a,b)=>a.m-b.m);
-  return {list:out,kT,ps};
+  return {list:out,kT,ps,dropped:dropped.filter(k=>k!=="post").length};
 }
 
-const ids=["bmr","sex","age","ht","wt","gw","act","days","goal","wk","wake","ex","etype","cmin","cint","wmin","wint","snack","n","m1","m2","m3","m4"];
-const showMeals=()=>{const n=+set.n||2;for(let i=1;i<=4;i++)$("l-m"+i).hidden=i>n;$("l-wk").hidden=set.goal!=="kg";const e=exParts(set);$("l-cmin").hidden=$("l-cint").hidden=!e.c;$("l-wmin").hidden=$("l-wint").hidden=!e.w;$("l-snack").hidden=n>2};
+const ids=["bmr","sex","age","ht","wt","gw","act","days","goal","wk","wake","ex","etype","cmin","cint","wmin","wint","n","m1","m2","m3","m4","m5","sc","t1","y1","t2","y2","t3","y3","t4","y4","t5","y5","shp","shk"];
+const showMeals=()=>{const n=+set.n||2;for(let i=1;i<=5;i++)$("l-m"+i).hidden=i>n;const sc=+set.sc||0;for(let i=1;i<=5;i++)$("l-t"+i).hidden=$("l-y"+i).hidden=i>sc;$("snRec").hidden=!sc;const R=recSnacks(set,sc);for(let i=1;i<=5;i++)$("f-t"+i).placeholder=R[i-1]||"";$("l-wk").hidden=set.goal!=="kg";const e=exParts(set);$("l-cmin").hidden=$("l-cint").hidden=!e.c;$("l-wmin").hidden=$("l-wint").hidden=!e.w};
+// 간식 시간 칸을 추천 시간으로 채워요
+const fillRec=()=>{const R=recSnacks(set,+set.sc||0);for(let i=1;i<=5;i++){set["t"+i]=R[i-1]||"";$("f-t"+i).value=set["t"+i]}};
+$("snRec").addEventListener("click",()=>{fillRec();put("dp-set",set);showMeals();draw()});
+// 간식 시간이 비어 있으면 추천 시간으로 채워 둬요
+const fillEmptyTimes=()=>{const R=recSnacks(set,+set.sc||0);let ch=0;for(let i=1;i<=5;i++)if(!set["t"+i]&&R[i-1]){set["t"+i]=R[i-1];ch=1}if(ch&&get("dp-set",null))put("dp-set",set)};
+fillEmptyTimes();
 for(const k of ids)$("f-"+k).value=set[k];
 showMeals();
 const setToday=()=>{$("today").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})};
@@ -738,13 +789,15 @@ function draw0(){
   const base=B.list.filter(s=>!s.opt);
   const bk=base.reduce((a,s)=>a+s.k,0),gap=B.kT-bk;
   drawHome(B,r,k,p,nm);
-  $("plantot").textContent="계획 합계(선택 제외): 약 "+bk.toLocaleString()+"kcal · 단백질 "+base.reduce((a,s)=>a+s.p,0)+"g"+(gap>150?" · 목표보다 약 "+r10(gap)+"kcal 적어요. 식사 횟수를 늘리거나 '출출하면' 쉐이크를 더해 보세요.":gap<-150?" · 목표보다 약 "+r10(-gap)+"kcal 많아요. 자주 먹는 식품의 횟수를 줄이거나 넣을 식사를 바꿔 보세요.":"");
+  $("plantot").textContent="계획 합계(선택 제외): 약 "+bk.toLocaleString()+"kcal · 단백질 "+base.reduce((a,s)=>a+s.p,0)+"g"+(gap>150?" · 목표보다 약 "+r10(gap)+"kcal 적어요. 식사 횟수를 늘리거나 '출출하면' 쉐이크를 더해 보세요.":gap<-150?" · 목표보다 약 "+r10(-gap)+"kcal 많아요. 자주 먹는 식품의 횟수를 줄이거나 넣을 식사를 바꿔 보세요.":"")+(B.dropped?" · 목표 칼로리 안에 식사가 들어가도록 간식 "+B.dropped+"번은 이 날 식단에서 뺐어요.":"");
 }
 
 $("form").addEventListener("submit",e=>e.preventDefault());
 $("form").addEventListener("input",e=>{
   for(const k of ids)set[k]=$("f-"+k).value;
-  if(e.target.id==="f-n"){const t=PRE[+set.n]||PRE[2];for(let i=1;i<=4;i++){set["m"+i]=t[i-1]||"";$("f-m"+i).value=set["m"+i]}}
+  if(e.target.id==="f-n"){const t=PRE[+set.n]||PRE[2];for(let i=1;i<=5;i++){set["m"+i]=t[i-1]||"";$("f-m"+i).value=set["m"+i]}}
+  // 식사 횟수·간식 횟수가 바뀌면 간식 시간을 새로 추천해요
+  if(e.target.id==="f-n"||e.target.id==="f-sc")fillRec();
   put("dp-set",set);showMeals();drawFoods();draw();
 });
 // ---- 홈: 식판, 다음 먹을 것 ----
@@ -820,7 +873,7 @@ $("impGo").addEventListener("click",()=>{
     else if(/^dp-shop-\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(v)){put(k,v.filter(x=>typeof x==="string").slice(0,60).map(x=>x.slice(0,40)));n++}
     else if(/^dp-chk-\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&v&&typeof v==="object"){const c={};for(const [a,b] of Object.entries(v))if(/^(work|leg|rest)-[a-z0-9]+$/.test(a))c[a]=!!b;put(k,c);n++}
   }
-  for(const k of ids)$("f-"+k).value=set[k];
+  fillEmptyTimes();for(const k of ids)$("f-"+k).value=set[k];
   editId=null;$("fForm").hidden=true;showMeals();drawFoods();
   done=get(dkey,{});if(!done||typeof done!=="object")done={};
   water=getWater();
@@ -832,7 +885,7 @@ $("wipe").addEventListener("click",()=>{
   if(!armed){armed=1;$("wipe").textContent="한 번 더 누르면 모두 지워져요";setTimeout(()=>{armed=0;$("wipe").textContent="모든 기록 지우기"},5000);return}
   armed=0;$("wipe").textContent="모든 기록 지우기";
   try{for(const k of allKeys())localStorage.removeItem(k)}catch(e){}
-  set={...DEF};done={};foods=[];wlog=[];water=0;editId=null;$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
+  set={...DEF};done={};foods=[];wlog=[];water=0;editId=null;fillEmptyTimes();$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
   msg("입력값, 체크 기록, 체중 기록을 모두 지웠어요.");draw();
 });
 
@@ -1362,7 +1415,7 @@ function drawShop(r){
       if(x.opt)continue;
       if(x.key[0]==="m"&&x.key!=="m"){tot.rice+=x.rice*cnt;tot.sw+=x.sw*cnt;tot.pp+=x.pp*cnt;tot.veg+=cnt;for(const f of x.my)my[f.name]=(my[f.name]||0)+f.qty*cnt}
       else if(x.key==="pre"){tot.shake+=cnt;tot.banana+=0.5*cnt}
-      else if(x.key==="snack"){const t=set.snack;if(t==="yo"){tot.shake+=cnt;tot.yog+=200*cnt}else if(t==="sh")tot.shake+=cnt;else if(t==="gy")tot.gy+=150*cnt;else if(t==="egg")tot.egg+=2*cnt;else if(t==="soy")tot.soy+=cnt}
+      else if(x.key==="snack"||/^s[2-5]$/.test(x.key)){const t=set["y"+(x.key==="snack"?1:x.key[1])];if(t==="yo"){tot.shake+=cnt;tot.yog+=200*cnt}else if(t==="sh")tot.shake+=cnt;else if(t==="gy")tot.gy+=150*cnt;else if(t==="egg")tot.egg+=2*cnt;else if(t==="soy")tot.soy+=cnt}
       else if(x.key==="bf"||x.key==="post")tot.shake+=cnt;
     }
   }
