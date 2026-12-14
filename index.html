@@ -269,7 +269,7 @@ textarea{min-height:96px;margin-top:10px}
     <div class="ftools"><button class="btn" id="fPhoto" type="button" hidden>영양성분표 사진 고르기</button></div>
     <p class="fhint" id="fPhotoNo">지금 이 화면에서는 사진 읽기를 쓸 수 없어요. Claude에 로그인한 상태로 이 페이지를 열면 버튼이 나타나요. 로그인 없이는 식약처 검색이나 직접 입력을 쓰면 돼요.</p>
     <input id="fFile" type="file" accept="image/*" hidden>
-    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 10MB)를 내려받아요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
+    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 40MB)를 내려받으니 와이파이에서 해 보세요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
     <p class="fhint" id="fPhotoHint">사진 읽기는 Anthropic의 AI인 Claude가 하고, 쓰는 사람 본인의 Claude 사용량이 들어가요. 읽은 값은 틀릴 수 있으니 저장 전에 영양성분표와 맞춰 보세요.</p>
     <p class="fhint" id="fPhotoTerms">사진 읽기를 쓸 때는 Claude <a href="https://www.anthropic.com/aup" target="_blank" rel="noopener noreferrer">이용 정책</a>과 <a href="https://anthropic.com/legal/terms" target="_blank" rel="noopener noreferrer">이용약관</a>이 적용돼요. 이 페이지는 개인이 만든 무료 도구이고 Anthropic이 만들거나 보증한 것이 아니에요.</p>
   </div>
@@ -738,7 +738,7 @@ if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어�
   $("fPhoto").hidden=false;$("fPhoto").textContent="영양성분표 사진 찍기·고르기";
   for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
   $("fOcrHint").hidden=false;
-  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 10MB)를 내려받아요.","");
+  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 40MB)를 내려받으니 와이파이에서 해 보세요.","");
   $("storeNote").textContent=WEB?"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 사파리 방문 기록·웹사이트 데이터를 지우면 함께 지워져요. 아이폰에서는 홈 화면에 추가해서 쓰면 기록이 더 안전하게 남아요. 기기를 바꾸거나 혹시 모를 때를 위해 아래 '기록 복사'로 가끔 백업해 두세요.":"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 앱에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기에서는 이어지지 않고, 앱을 지우거나 앱 데이터를 지우면 함께 지워져요. 기기를 바꿀 때는 아래 '기록 복사'로 옮기세요.";
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
   $("form").previousElementSibling.textContent="입력하면 아래 식단표와 표가 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
@@ -774,32 +774,129 @@ $("fFile").addEventListener("change",async()=>{
   }finally{busy=false;$("fPhoto").disabled=false}
 });
 
-// ---- 사진 속 영양성분표를 폰 안에서 읽기 (앱·웹 앱, Tesseract.js) ----
+// ---- 사진 속 영양성분표를 폰 안에서 읽기 (앱·웹 앱, PaddleOCR 모델 + onnxruntime-web) ----
 const ocrURL=p=>new URL("ocr/"+p,location.href).href;
-let ocrW=null,ocrIdle=null,ocrLog=null;
+let ocrS=null,ocrIdle=null,ocrLog=null;
 const loadScript=src=>new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=()=>no(new Error("load"));document.head.appendChild(el)});
-async function ocrWorker(){
-  clearTimeout(ocrIdle);
-  if(ocrW)return ocrW;
-  if(!window.Tesseract)await loadScript(ocrURL("tesseract.min.js"));
-  ocrW=await window.Tesseract.createWorker(["kor","eng"],1,{workerPath:ocrURL("worker.min.js"),corePath:ocrURL("core"),langPath:ocrURL("lang"),workerBlobURL:false,logger:m=>{if(ocrLog)ocrLog(m)}});
-  await ocrW.setParameters({tessedit_pageseg_mode:"4"}); // 한 단으로 된 표를 줄 단위로 읽기
-  return ocrW;
+// 큰 모델 파일을 받으면서 몇 %인지 알려 줘요
+async function fetchBuf(name,onp){
+  const r=await fetch(ocrURL(name));if(!r.ok)throw new Error("load");
+  const len=+r.headers.get("content-length")||0;
+  if(!r.body||!len||!onp)return new Uint8Array(await r.arrayBuffer());
+  const rd=r.body.getReader(),buf=new Uint8Array(len);let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;if(got+value.length>buf.length)return new Uint8Array(await new Response(new Blob([buf.subarray(0,got),value])).arrayBuffer());buf.set(value,got);got+=value.length;onp(got/len)}
+  return got===len?buf:buf.subarray(0,got);
 }
-// 회색으로 바꾸고, 글자가 너무 작거나 크지 않게 크기를 맞춰요
+async function ocrEngine(){
+  clearTimeout(ocrIdle);
+  if(ocrS)return ocrS;
+  if(!window.ort)await loadScript(ocrURL("ort.wasm.min.js"));
+  const ort=window.ort;
+  ort.env.wasm.wasmPaths=ocrURL("");ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
+  const prog=[0,0],tell=()=>{if(ocrLog)ocrLog({status:"load",progress:(prog[0]*10+prog[1]*13.5)/23.5})};
+  const [d,r,dict]=await Promise.all([fetchBuf("det.onnx",x=>{prog[0]=x;tell()}),fetchBuf("rec_ko.onnx",x=>{prog[1]=x;tell()}),fetch(ocrURL("ko_dict.txt")).then(x=>{if(!x.ok)throw new Error("load");return x.text()})]);
+  if(ocrLog)ocrLog({status:"init"});
+  const opt={executionProviders:["wasm"],graphOptimizationLevel:"all"};
+  const det=await ort.InferenceSession.create(d,opt),rec=await ort.InferenceSession.create(r,opt);
+  ocrS={ort,det,rec,chars:["",...dict.split("\n")," "]};
+  return ocrS;
+}
+// 사진을 열어 너무 크지 않게(긴 쪽 2000px) 캔버스에 옮겨요
 const ocrPrep=file=>new Promise((ok,no)=>{
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
-    const mx=Math.max(img.width,img.height),sc=2400/mx;
+    const sc=Math.min(1,2000/Math.max(img.width,img.height));
     const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-    const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    const id=x.getImageData(0,0,c.width,c.height),a=id.data;
-    for(let i=0;i<a.length;i+=4){const v=(a[i]*299+a[i+1]*587+a[i+2]*114)/1000;a[i]=a[i+1]=a[i+2]=v}
-    x.putImageData(id,0,0);ok(c);
+    const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c);
   };
   img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("img"))};
   img.src=url;
 });
+// 캔버스 픽셀을 모델 입력(BGR 순서, CHW)으로 바꿔요
+function toTensor(ort,cv,mean,std){
+  const w=cv.width,h=cv.height,px=cv.getContext("2d").getImageData(0,0,w,h).data,n=w*h,f=new Float32Array(3*n);
+  for(let i=0;i<n;i++){const r=px[i*4]/255,g=px[i*4+1]/255,b=px[i*4+2]/255;f[i]=(b-mean[0])/std[0];f[n+i]=(g-mean[1])/std[1];f[2*n+i]=(r-mean[2])/std[2]}
+  return new ort.Tensor("float32",f,[1,3,h,w]);
+}
+// 점들을 감싸는 가장 작은 (기울어진) 사각형
+function minRect(pts){
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));
+  let best=null;
+  for(let i=0;i<hull.length;i++){
+    const a=hull[i],b=hull[(i+1)%hull.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;
+    const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const p of hull){const u=p[0]*ux+p[1]*uy,v=-p[0]*uy+p[1]*ux;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+    const ar=(x1-x0)*(y1-y0);if(!best||ar<best.ar)best={ar,ux,uy,x0,x1,y0,y1};
+  }
+  if(!best){const p=hull[0]||pts[0];best={ar:1,ux:1,uy:0,x0:p[0],x1:p[0]+1,y0:p[1],y1:p[1]+1}}
+  return best;
+}
+// 글자가 있는 곳(칸)을 찾아요: 확률 지도 → 덩어리 → 기울어진 사각형
+async function ocrDetect(S,src){
+  const W=src.width,H=src.height,s=960/Math.max(W,H);
+  const nw=Math.max(32,Math.round(W*s/32)*32),nh=Math.max(32,Math.round(H*s/32)*32);
+  const cv=document.createElement("canvas");cv.width=nw;cv.height=nh;cv.getContext("2d").drawImage(src,0,0,nw,nh);
+  const out=await S.det.run({x:toTensor(S.ort,cv,[0.406,0.456,0.485],[0.225,0.224,0.229])});
+  const P=Object.values(out)[0].data,seen=new Uint8Array(nw*nh),st=new Int32Array(nw*nh),boxes=[];
+  for(let i0=0;i0<nw*nh;i0++){
+    if(seen[i0]||P[i0]<=0.3)continue;
+    let top=0,sum=0;const pts=[];st[top++]=i0;seen[i0]=1;
+    while(top){const i=st[--top],x=i%nw,y=(i-x)/nw;sum+=P[i];pts.push([x,y]);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=nw||yy>=nh)continue;const j=yy*nw+xx;if(!seen[j]&&P[j]>0.3){seen[j]=1;st[top++]=j}}}
+    if(pts.length<6||sum/pts.length<0.5)continue;
+    const r=minRect(pts),w=r.x1-r.x0+1,h=r.y1-r.y0+1;if(Math.min(w,h)<3)continue;
+    const d=w*h*1.6/(2*(w+h)),x0=r.x0-0.5-d,x1=r.x1+0.5+d,y0=r.y0-0.5-d,y1=r.y1+0.5+d;
+    const pt=(u,v)=>[(u*r.ux-v*r.uy)*W/nw,(u*r.uy+v*r.ux)*H/nh];
+    boxes.push([pt(x0,y0),pt(x1,y0),pt(x1,y1),pt(x0,y1)]);
+  }
+  return boxes;
+}
+// 찾은 칸을 똑바로 잘라 내요 (왼쪽 위부터 시계 방향으로 꼭짓점 정리)
+function ocrCrop(src,b){
+  const s=b.map(p=>p[0]+p[1]),d=b.map(p=>p[1]-p[0]),pick=(arr,f)=>b[arr.indexOf(f(...arr))];
+  const p0=pick(s,Math.min),p1=pick(d,Math.min),p2=pick(s,Math.max),p3=pick(d,Math.max);
+  const W=Math.max(1,Math.round(Math.max(Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),Math.hypot(p2[0]-p3[0],p2[1]-p3[1]))));
+  const H=Math.max(1,Math.round(Math.max(Math.hypot(p3[0]-p0[0],p3[1]-p0[1]),Math.hypot(p2[0]-p1[0],p2[1]-p1[1]))));
+  const a=(p1[0]-p0[0])/W,bb=(p1[1]-p0[1])/W,c=(p3[0]-p0[0])/H,dd=(p3[1]-p0[1])/H,det=a*dd-bb*c||1e-6;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  x.setTransform(dd/det,-bb/det,-c/det,a/det,(c*p0[1]-dd*p0[0])/det,(bb*p0[0]-a*p0[1])/det);
+  x.drawImage(src,0,0);return cv;
+}
+// 잘라 낸 칸의 글자를 읽어요 (rot: 0 그대로, 1 반시계 90°, 3 시계 90°)
+async function ocrRecog(S,cv,rot){
+  const vert=rot===1||rot===3,w0=vert?cv.height:cv.width,h0=vert?cv.width:cv.height;
+  const nw=Math.min(2400,Math.max(8,Math.ceil(48*w0/h0))),t=document.createElement("canvas");t.width=nw;t.height=48;
+  const x=t.getContext("2d");x.imageSmoothingQuality="high";
+  if(rot===1){x.translate(0,48);x.rotate(-Math.PI/2);x.drawImage(cv,0,0,48,nw)}
+  else if(rot===3){x.translate(nw,0);x.rotate(Math.PI/2);x.drawImage(cv,0,0,48,nw)}
+  else x.drawImage(cv,0,0,nw,48);
+  const out=Object.values(await S.rec.run({x:toTensor(S.ort,t,[0.5,0.5,0.5],[0.5,0.5,0.5])}))[0],[,T,C]=out.dims,o=out.data;
+  let txt="",last=0,ps=0,n=0;
+  for(let i=0;i<T;i++){let k=0,m=-1e9;for(let j=0;j<C;j++){const v=o[i*C+j];if(v>m){m=v;k=j}}
+    if(k&&k!==last){txt+=S.chars[k]||"";ps+=m;n++}last=k}
+  return {t:txt,p:n?ps/n:0};
+}
+async function ocrText(S,src,onp){
+  const boxes=await ocrDetect(S,src),items=[];
+  for(let i=0;i<boxes.length;i++){
+    const b=boxes[i],cv=ocrCrop(src,b);let r;
+    if(cv.height>cv.width*1.5){const r1=await ocrRecog(S,cv,1),r3=await ocrRecog(S,cv,3);r=r1.p>=r3.p?r1:r3}
+    else r=await ocrRecog(S,cv,0);
+    if(onp)onp((i+1)/boxes.length);
+    if(!r.t.trim())continue;
+    const ys=b.map(p=>p[1]),xs=b.map(p=>p[0]);
+    items.push({y:ys.reduce((a,v)=>a+v,0)/4,x:Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),t:r.t});
+  }
+  items.sort((a,b)=>a.y-b.y||a.x-b.x);
+  const lines=[];
+  for(const it of items){const L=lines[lines.length-1];if(L&&Math.abs(it.y-L[L.length-1].y)<it.h*0.5)L.push(it);else lines.push([it])}
+  return lines.map(L=>L.sort((a,b)=>a.x-b.x).map(i=>i.t).join(" ")).join("\n");
+}
 // 읽은 글자에서 열량·단백질·탄수화물·지방과 기준 양을 찾아요
 function parseLabel(raw){
   let t=String(raw||"").replace(/\r/g,"");
@@ -822,14 +919,22 @@ function parseLabel(raw){
       if(!tk)continue;
       const raw=tk[1],full=N(raw),c=[full];
       if(!tk[2]){let r2=raw;for(let k=0;k<2&&r2.length>=2&&/[90]$/.test(r2);k++){r2=r2.slice(0,-1).replace(/\.$/,"");const st=N(r2);if(st!==null&&!c.includes(st))c.push(st)}}
-      const pm=/(\d{1,3})\s*%/.exec(rest.slice(tk.index+tk[0].length));
+      const after=rest.slice(tk.index+tk[0].length),pm=/(\d{1,3})\s*%/.exec(after);
       let pick=null;
+      // '5 g 2%'가 '592%'처럼 붙어 읽힌 경우: 가운데 9·0을 g로 보고 %와 맞는 쪽을 찾아요
+      if(!tk[2]&&/^\s*%/.test(after)&&/^\d{3,}$/.test(raw.replace(".",""))){
+        let bestS=null;
+        for(let k=1;k<raw.length-1;k++){if(!/[90]/.test(raw[k])||raw[k-1]===".")continue;
+          const a=N(raw.slice(0,k)),b=raw.slice(k+1);if(a===null||!/^\d{1,3}$/.test(b))continue;
+          const e=Math.abs(a/DV[key]*100-(+b));if(e<=Math.max(1.6,+b*0.15)&&(!bestS||e<bestS.e))bestS={a,e}}
+        if(bestS)return {c:[bestS.a],pick:bestS.a,g:true};
+      }
       if(pm&&c.length>1){const want=+pm[1];const hit=c.filter(v=>Math.abs(v/DV[key]*100-want)<=1.6);if(hit.length===1)pick=hit[0]}
       return {c,pick,g:!!tk[2]};
     }
     return null;
   };
-  const R={p:nut(/단백질|[단딘]?백질/,"p"),c:nut(/탄수화물|수화물/,"c"),f:nut(/(?<![화스])지[방밤]/,"f")};
+  const R={p:nut(/단백질|[단딘]?백질|단질/,"p"),c:nut(/탄수화|수화[물를을]/,"c"),f:nut(/(?<![화스])지[방밤]/,"f")||nut(/(?<![가-힣])방(?=\s*\d)/,"f")};
   const choose=(r,alt)=>r?(r.pick!==null?r.pick:alt!==undefined?alt:(!r.g&&r.c.length>1&&/9$/.test(String(r.c[0]))?r.c[1]:r.c[0])):null;
   let best=null;
   if(kcal&&R.p&&R.c&&R.f){
@@ -839,45 +944,47 @@ function parseLabel(raw){
     if(best&&best.d>Math.max(40,kcal*0.3))best=null;
   }
   const p=best?best.p:choose(R.p),c=best?best.c:choose(R.c),f=best?best.f:choose(R.f);
-  let unit="",m;
-  if((m=/1회(?:제공량|섭취량)?\s*(\d+(?:\.\d+)?)\s*(g|ml|㎖)/i.exec(t)))unit="1회 제공량 "+m[1]+m[2].toLowerCase().replace("㎖","ml");
-  else if((m=/총내용량\s*(\d+(?:\.\d+)?)\s*(g|ml|㎖)/i.exec(t)))unit="총 내용량 "+m[1]+m[2].toLowerCase().replace("㎖","ml");
-  else if((m=/(\d+(?:\.\d+)?)\s*(g|ml|㎖)\s*당/i.exec(t)))unit=m[1]+m[2].toLowerCase().replace("㎖","ml")+"당";
-  return {kcal,p,c,f,unit};
+  // 성분 값이 어떤 양 기준인지: 1회 제공량 > '100ml당' 같은 '…당' > 총 내용량
+  let unit="",m;const U=x=>{x=x.toLowerCase();return x==="l"?"L":x==="g"?"g":"ml"};
+  if((m=/1회(?:제공량|섭취량)?[ \t]*(\d+(?:\.\d+)?)[ \t]*(g|ml|㎖)/i.exec(t)))unit="1회 제공량 "+m[1]+U(m[2]);
+  else if((m=/(\d+(?:\.\d+)?)[ \t]*(g|ml|m|㎖|l)[ \t]*(?:당(?!류)|(?=k\s*c\s*a\s*l))/i.exec(t))&&!/내용량[ \t]*$/.test(t.slice(Math.max(0,m.index-6),m.index)))unit=m[1]+U(m[2])+"당";
+  else if((m=/총내용량[ \t]*(\d+(?:\.\d+)?)[ \t]*(g|ml|㎖|l)(?![a-z])/i.exec(t)))unit="총 내용량 "+m[1]+U(m[2]);
+  else if((m=/총내용량[ \t]*(\d+(?:\.\d+)?)9(?![\d.])/.exec(t)))unit="총 내용량 "+m[1]+"g"; // g가 9로 읽힌 경우
+  // 열량 숫자만 못 읽었으면 성분으로 계산해 넣고 알려 줘요
+  let kcalCalc=false;
+  if(kcal===null&&p!==null&&c!==null&&f!==null){kcal=Math.round(p*4+c*4+f*9);kcalCalc=true}
+  return {kcal,p,c,f,unit,kcalCalc};
 }
 async function ocrRead(file){
   busy=true;$("fPhoto").disabled=true;fmsg("사진을 준비하는 중이에요…");
   ocrLog=m=>{
-    if(m.status==="recognizing text")fmsg("글자를 읽는 중이에요… "+Math.round((m.progress||0)*100)+"%");
-    else if(/load|initializ/.test(m.status||""))fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번은 내려받느라 조금 걸려요)")+"…");
+    if(m.status==="load")fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번만 약 40MB를 내려받아요)")+"… "+Math.round((m.progress||0)*100)+"%");
+    else if(m.status==="init")fmsg("글자 읽는 도구를 켜는 중이에요…");
+    else if(m.status==="read")fmsg("글자를 읽는 중이에요… "+Math.round((m.progress||0)*100)+"%");
   };
   try{
     const canvas=await ocrPrep(file);
-    const w=await ocrWorker();
-    const cnt=x=>[x.kcal,x.p,x.c,x.f].filter(y=>y!==null).length;
-    const {data}=await w.recognize(canvas);
-    let v=parseLabel(data&&data.text);
-    if(cnt(v)<3){ // 덜 읽혔으면 다른 방식(알아서 나눠 읽기)으로 한 번 더 읽고 더 많이 읽은 쪽을 써요
-      await w.setParameters({tessedit_pageseg_mode:"3"});
-      try{const r2=await w.recognize(canvas);const v2=parseLabel(r2.data&&r2.data.text);if(cnt(v2)>cnt(v))v=v2;else if(!v.unit)v.unit=v2.unit}
-      finally{await w.setParameters({tessedit_pageseg_mode:"4"})}
-    }
+    const S=await ocrEngine();
+    if(ocrLog)ocrLog({status:"read",progress:0});
+    const txt=await ocrText(S,canvas,x=>{if(ocrLog)ocrLog({status:"read",progress:x})});
+    const v=parseLabel(txt);
     const got=[v.kcal,v.p,v.c,v.f].filter(x=>x!==null).length;
     if(v.kcal===null&&v.p===null){fmsg("영양성분표의 숫자를 찾지 못했어요. 표가 화면에 꽉 차고 밝게 나오게 다시 찍거나, 식약처 검색이나 직접 입력을 써 주세요.");return}
     const miss=[["열량",v.kcal],["단백질",v.p],["탄수화물",v.c],["지방",v.f]].filter(([,x])=>x===null).map(([n])=>n);
     const notes=["사진에서 읽은 값이에요. 폰 안에서 글자를 읽어서 틀릴 수 있으니, 저장 전에 영양성분표와 꼭 맞춰 보세요."];
     if(miss.length)notes.push("못 읽은 칸("+miss.join(", ")+")은 직접 넣어 주세요.");
-    if(v.kcal&&v.p!==null&&v.c!==null&&v.f!==null){const est=v.p*4+v.c*4+v.f*9;if(Math.abs(est-v.kcal)>Math.max(40,v.kcal*0.35))notes.push("열량과 성분 합이 잘 맞지 않아요. 숫자 하나가 잘못 읽혔을 수 있어요.")}
+    if(v.kcalCalc)notes.push("열량 숫자는 못 읽어서 단백질·탄수화물·지방으로 계산한 값을 넣었어요. 표의 열량과 맞는지 꼭 확인해 주세요.");
+    if(v.kcal&&!v.kcalCalc&&v.p!==null&&v.c!==null&&v.f!==null){const est=v.p*4+v.c*4+v.f*9;if(Math.abs(est-v.kcal)>Math.max(40,v.kcal*0.35))notes.push("열량과 성분 합이 잘 맞지 않아요. 숫자 하나가 잘못 읽혔을 수 있어요.")}
     notes.push("식품 이름도 넣어 주세요.");
     editId=null;
     openForm({name:"",unit:v.unit.slice(0,20),k:v.kcal===null?"":v.kcal,p:v.p===null?"":v.p,c:v.c===null?"":v.c,f:v.f===null?"":v.f,meal:0,qty:1},notes.join(" "));
     fmsg(got+"개 값을 읽었어요"+(v.unit?" ("+v.unit+" 기준)":"")+". 확인하고 넣을 식사를 고른 뒤 저장해 주세요.");
   }catch(err){
-    fmsg(err&&err.message==="img"?"사진을 열지 못했어요. 다른 사진으로 해 보세요.":"글자를 읽지 못했어요. 인터넷이 되는 곳에서 한 번 더 해 보거나, 직접 입력해 주세요.");
-    try{if(ocrW){ocrW.terminate();ocrW=null}}catch(e){}
+    fmsg(err&&err.message==="img"?"사진을 열지 못했어요. 다른 사진으로 해 보세요.":APP?"글자를 읽지 못했어요. 한 번 더 해 보거나, 직접 입력해 주세요.":"글자를 읽지 못했어요. 인터넷이 되는 곳에서 한 번 더 해 보거나, 직접 입력해 주세요.");
+    ocrS=null;
   }finally{
     ocrLog=null;busy=false;$("fPhoto").disabled=false;
-    clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{if(ocrW&&!busy){ocrW.terminate();ocrW=null}},90000);
+    clearTimeout(ocrIdle);ocrIdle=setTimeout(()=>{if(ocrS&&!busy){try{ocrS.det.release();ocrS.rec.release()}catch(e){}ocrS=null}},90000);
   }
 }
 drawFoods();
