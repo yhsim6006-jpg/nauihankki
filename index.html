@@ -235,7 +235,8 @@ textarea{min-height:96px;margin-top:10px}
     <label>키 (cm)<input id="f-ht" type="number" inputmode="decimal" min="130" max="210"></label>
     <label>체중 (kg)<input id="f-wt" type="number" inputmode="decimal" min="35" max="200" step="0.1"></label>
     <label>주당 운동일<select id="f-days"><option value="0">0일</option><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option><option value="6">6일</option><option value="7">7일</option></select></label>
-    <label>목표<select id="f-goal"><option value="300">천천히 감량</option><option value="500">감량</option><option value="0">유지</option></select></label>
+    <label>목표<select id="f-goal"><option value="300">천천히 감량</option><option value="500">감량</option><option value="0">유지</option><option value="kg">주당 목표 kg 직접 넣기</option></select></label>
+    <label id="l-wk" hidden>일주일 감량 목표 (kg)<input id="f-wk" type="number" inputmode="decimal" min="0.1" max="1" step="0.1" placeholder="예: 0.5"></label>
     <label>일어나는 시간<input id="f-wake" type="time"></label>
     <label>운동 시작 시간<input id="f-ex" type="time"></label>
     <label>운동 시간 (분)<input id="f-dur" type="number" inputmode="numeric" min="20" max="180" step="5"></label>
@@ -414,7 +415,7 @@ const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
 const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={bmr:"",sex:"m",age:35,ht:173,wt:75,days:"4",goal:"500",wake:"07:00",ex:"18:30",dur:60,n:"2",m1:"12:30",m2:"20:00",m3:"",m4:""};
+const DEF={bmr:"",sex:"m",age:35,ht:173,wt:75,days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",dur:60,n:"2",m1:"12:30",m2:"20:00",m3:"",m4:""};
 const PRE={1:["13:00"],2:["12:30","20:00"],3:["08:00","12:30","19:30"],4:["08:00","12:00","16:00","20:00"]};
 const FIELDS=Object.keys(DEF);
 const TIME=/^\d{2}:\d{2}$/;
@@ -441,12 +442,14 @@ const fixFoods=a=>Array.isArray(a)?a.slice(0,30).map(fixFood).filter(Boolean):[]
 let foods=fixFoods(get("dp-foods",[]));
 
 function calc(s){
-  const age=+s.age,ht=+s.ht,wt=+s.wt,days=+s.days,def=+s.goal,dur=+s.dur;
+  const age=+s.age,ht=+s.ht,wt=+s.wt,days=+s.days,dur=+s.dur,byKg=s.goal==="kg",wk=+s.wk;
   const w=[];
   if(!(age>0&&ht>0&&wt>0))return {err:"나이, 키, 체중을 모두 입력해 주세요."};
   if(age<18)return {stop:"이 도구는 성인용이에요. 18세 미만은 성장기라 칼로리를 줄이는 식단을 혼자 계획하지 말고, 보호자와 함께 의사나 영양사와 상의하세요."};
   if(age>90||ht<130||ht>210||wt<35||wt>200)return {err:"입력값을 확인해 주세요. 나이 18~90, 키 130~210cm, 체중 35~200kg 범위에서 계산해요."};
   if(!(dur>=20&&dur<=180))return {err:"운동 시간은 20~180분 사이로 넣어 주세요."};
+  if(byKg&&!(wk>=0.1&&wk<=1))return {err:"일주일 감량 목표는 0.1~1kg 사이로 넣어 주세요. 처음이라면 주 0.5kg 안팎을 권해요."};
+  const def=byKg?Math.round(wk*7700/7):(+s.goal||0); // 체지방 1kg ≈ 7,700kcal
   const n=Math.min(4,Math.max(1,+s.n||2));
   const mk=["wake","ex"];for(let i=1;i<=n;i++)mk.push("m"+i);
   for(const k of mk)if(toMin(s[k])===null)return {err:"시간 칸을 모두 입력해 주세요."};
@@ -462,14 +465,16 @@ function calc(s){
   if(bmi<18.5&&cut>0){cut=0;w.push("BMI가 18.5 미만이라 감량 대신 유지 칼로리로 계산했어요. 체중을 더 줄이기 전에 의사와 상의하세요.")}
   const floor=Math.max(s.sex==="f"?1200:1500,Math.round(bmr));
   let T=tdee-cut;
-  if(T<floor){T=floor;if(cut>0)w.push("목표 칼로리가 기초대사량 아래로 내려가지 않도록 하루 "+floor.toLocaleString()+"kcal로 맞췄어요. 이보다 적게 먹지 마세요.")}
-  T=r50(T);
+  const clamped=T<floor&&cut>0;
+  T=r50(Math.max(T,floor));if(T<floor)T=Math.ceil(floor/50)*50; // 50 단위로 맞춰도 최소 섭취량 아래로 내려가지 않게
   const pace=Math.max(0,(tdee-T)*7/7700);
-  if(pace>wt*0.01)w.push("예상 감량 속도가 주당 체중의 1%를 넘어요. 목표를 '천천히 감량'으로 바꿔 보세요.");
+  if(clamped&&!(byKg&&pace<wk-0.05))w.push("목표 칼로리가 기초대사량 아래로 내려가지 않도록 하루 "+T.toLocaleString()+"kcal로 맞췄어요. 이보다 적게 먹지 마세요.");
+  if(byKg&&cut>0&&pace<wk-0.05)w.push("주 "+wk+"kg를 빼려면 하루 "+def.toLocaleString()+"kcal를 줄여야 하지만, 최소 섭취량(하루 "+T.toLocaleString()+"kcal) 아래로 먹지 않도록 하루 약 "+r10(tdee-T).toLocaleString()+"kcal만 줄였어요. 그래서 예상 속도는 주 약 "+pace.toFixed(1)+"kg예요. 이보다 적게 먹지 말고, 더 빼고 싶다면 운동을 늘려 보세요.");
+  if(pace>wt*0.01)w.push("예상 감량 속도가 주당 체중의 1%를 넘어요. 목표를 '천천히 감량'으로 바꾸거나 주당 목표 kg를 낮춰 보세요.");
   const pw=bmi>27?27*(ht/100)**2:wt;
   const P=r5(pw*(cut>0?1.8:1.6));
   if(bmi>27)w.push("단백질 목표는 키에 맞는 체중을 기준으로 계산했어요.");
-  return {T,P,tdee,bmr,own,bmi,pace,floor,cut,w};
+  return {T,P,tdee,bmr,own,bmi,pace,floor,cut,w,byKg,wk,def};
 }
 
 function build(type,s,r){
@@ -537,8 +542,8 @@ function build(type,s,r){
   return {list:out,kT,ps};
 }
 
-const ids=["bmr","sex","age","ht","wt","days","goal","wake","ex","dur","n","m1","m2","m3","m4"];
-const showMeals=()=>{const n=+set.n||2;for(let i=1;i<=4;i++)$("l-m"+i).hidden=i>n};
+const ids=["bmr","sex","age","ht","wt","days","goal","wk","wake","ex","dur","n","m1","m2","m3","m4"];
+const showMeals=()=>{const n=+set.n||2;for(let i=1;i<=4;i++)$("l-m"+i).hidden=i>n;$("l-wk").hidden=set.goal!=="kg"};
 for(const k of ids)$("f-"+k).value=set[k];
 showMeals();
 const setToday=()=>{$("today").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})};
@@ -569,12 +574,12 @@ function draw0(){
   $("e-bmrl").textContent="내 기초대사량 ("+(r.own?"직접 넣은 값":"자동 계산")+")";
   $("e-tdee").textContent=r10(r.tdee).toLocaleString()+" kcal";
   $("e-t").textContent=r.T.toLocaleString()+" kcal";
-  $("e-tl").textContent=r.cut>0?"감량 목표 섭취량 (운동하는 날)":"유지 섭취량 (운동하는 날)";
+  $("e-tl").textContent=r.cut>0?(r.byKg?"주 "+r.wk+"kg 목표 섭취량 (하루 "+r10(r.tdee-r.T).toLocaleString()+"kcal 줄이기, 운동하는 날)":"감량 목표 섭취량 (운동하는 날)"):"유지 섭취량 (운동하는 날)";
   for(const t of r.w){const x=document.createElement("div");x.textContent=t;warns.appendChild(x)}
   sync();
   $("gk").textContent=r.T.toLocaleString();
   $("gp").textContent=r.P+"g";
-  $("gr").textContent=r.pace<0.05?"유지":"주 약 "+r.pace.toFixed(1)+"kg";
+  $("gr").textContent=r.pace<0.05?"유지":"주 약 "+(r.byKg&&Math.abs(r.pace-r.wk)<0.05?r.wk:r.pace.toFixed(1))+"kg";
   const B=build(day,set,r);
   for(const t of ["work","rest"])$("t-"+t).setAttribute("aria-selected",day===t);
   $("thr").innerHTML="<th>식품</th><th>단백질</th><th>칼로리</th>"+B.ps.map((q,i)=>`<th>식사 ${i+1} (단백질 ${q}g)</th>`).join("");
@@ -730,9 +735,10 @@ drawRes();
 if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어요
   $("tb-photo").textContent="1. 사진으로 읽기";
   $("fPhotoLead").textContent="포장의 영양성분표 사진을 찍거나 고르면, 숫자를 읽어 아래 칸을 채워요.";
-  $("fPhoto").hidden=false;$("fPhoto").textContent=APP?"영양성분표 사진 고르기":"영양성분표 사진 찍기·고르기";
+  $("fPhoto").hidden=false;$("fPhoto").textContent="영양성분표 사진 찍기·고르기";
   for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
   $("fOcrHint").hidden=false;
+  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 10MB)를 내려받아요.","");
   $("storeNote").textContent=WEB?"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 사파리 방문 기록·웹사이트 데이터를 지우면 함께 지워져요. 아이폰에서는 홈 화면에 추가해서 쓰면 기록이 더 안전하게 남아요. 기기를 바꾸거나 혹시 모를 때를 위해 아래 '기록 복사'로 가끔 백업해 두세요.":"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 앱에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기에서는 이어지지 않고, 앱을 지우거나 앱 데이터를 지우면 함께 지워져요. 기기를 바꿀 때는 아래 '기록 복사'로 옮기세요.";
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
   $("form").previousElementSibling.textContent="입력하면 아래 식단표와 표가 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
