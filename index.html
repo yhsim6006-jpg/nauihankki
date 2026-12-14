@@ -179,16 +179,29 @@ textarea{min-height:96px;margin-top:10px}
 .today{font-size:15px;color:var(--text-sub);font-weight:500}
 .top .tabs{flex:none;border-radius:999px;padding:3px;gap:2px}
 .top .tabs button{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;font-size:13px}
-.hero{margin:12px 0 16px;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.035em}
+.hero{margin:10px 0 12px;font-size:25px;line-height:1.25;font-weight:800;letter-spacing:-.035em}
 .hero em{font-style:normal;color:var(--primary-dark)}
-main.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.top{flex:none}
+.pgtabs{display:flex;gap:4px;margin:12px -4px 0;overflow-x:auto;scrollbar-width:none}
+.pgtabs::-webkit-scrollbar{display:none}
+.pgtabs button{flex:none;border:0;background:none;color:var(--text-faint);font:inherit;font-size:15px;font-weight:700;padding:6px 10px 10px;position:relative;min-height:40px}
+.pgtabs button[aria-selected="true"]{color:var(--text-main)}
+.pgtabs button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:3px;border-radius:3px;background:var(--primary)}
+.pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-top:1px solid var(--border)}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.page>.wrap{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.page .card:first-child,.page .list:first-child{margin-top:16px}
+@media (prefers-reduced-motion:reduce){.pager{scroll-behavior:auto}}
 .card{background:var(--surface);border-radius:22px;padding:16px 18px;margin-top:12px}
 .card h2{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0}
 .card h2 span{font-size:13px;font-weight:500;color:var(--text-sub);text-align:right}
 .need p{margin:0 0 12px;font-size:15px}
 /* 식판 */
 .tray{background:var(--tray);border-radius:30px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:inset 0 2px 0 light-dark(rgba(255,255,255,.55),rgba(255,255,255,.03)),inset 0 -2px 6px rgba(0,0,0,.05)}
-.cell{border:0;text-align:left;border-radius:22px;background:var(--bg);padding:12px 14px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.07);color:var(--text-main);transition:background .25s,color .25s}
+.cell{border:0;text-align:left;border-radius:22px;background:var(--bg);padding:11px 14px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.07);color:var(--text-main);transition:background .25s,color .25s}
 .cell.wide{grid-column:1/-1;min-height:72px}
 .cell .t{font-size:13px;color:var(--text-sub);font-weight:600;display:flex;justify-content:space-between;gap:6px}
 .cell .n{font-size:15px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -196,7 +209,7 @@ main.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .cell[aria-pressed=true] .t{color:rgba(255,255,255,.88)}
 .cell[aria-pressed=true] .t::after{content:"✓";font-weight:800}
 .cell.nx{background:var(--surface);box-shadow:inset 0 0 0 2px var(--primary)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 2px 4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 2px 2px}
 .stats .lab{font-size:13px}.stats .lab b{font-size:15px}
 .stats .track{height:8px;margin-top:6px}
 .next{display:flex;align-items:center;gap:12px}
@@ -215,7 +228,7 @@ main.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .list .lrow+.lrow{box-shadow:0 -1px 0 var(--border)}
 .foot{font-size:12px;color:var(--text-faint);text-align:center;margin:18px 0 0}
 /* 물 */
-.water{display:flex;align-items:center;gap:8px;margin:16px 2px 0}
+.water{display:flex;align-items:center;gap:8px;margin:14px 2px 0}
 .water .wl,.water .wt{font-size:13px;color:var(--text-sub);flex:none}
 .water .wt{margin-left:auto}
 .cups{display:flex;gap:5px}
@@ -279,9 +292,11 @@ body.lock{overflow:hidden}
   <div class="topbar"><span class="today" id="today"></span>
     <div class="tabs" role="tablist" aria-label="오늘 식단 종류"><button role="tab" id="t-work" aria-selected="true">운동하는 날</button><button role="tab" id="t-rest" aria-selected="false">쉬는 날</button></div>
   </div>
-  <h1 class="hero" id="hero">나의 한끼</h1>
+  <nav class="pgtabs" id="pgtabs" role="tablist" aria-label="화면"><button role="tab" type="button" data-pg="0" aria-selected="true">오늘</button><button role="tab" type="button" data-pg="1" aria-selected="false">체중</button><button role="tab" type="button" data-pg="2" aria-selected="false">최근 7일</button><button role="tab" type="button" data-pg="3" aria-selected="false">더 보기</button></nav>
 </div></header>
-<main class="wrap">
+<main class="pager" id="pager">
+<section class="page" aria-label="오늘"><div class="wrap">
+  <h1 class="hero" id="hero">나의 한끼</h1>
   <div class="card need" id="needSetup" hidden><p id="needMsg"></p><button class="btn primary" type="button" data-open="setup">내 정보 채우기</button></div>
   <div id="planArea">
     <div class="tray" id="tray" aria-label="오늘 식사, 누르면 먹음 체크"></div>
@@ -294,6 +309,8 @@ body.lock{overflow:hidden}
     <button class="lrow solo" type="button" data-open="plan"><b>오늘 식단 자세히</b><span class="v">시간표, 이미지 저장</span><span class="chev" aria-hidden="true">›</span></button>
   </div>
   <section class="water" aria-label="물 마시기"><span class="wl">물</span><div class="cups" id="cups" role="group" aria-label="오늘 마신 물"></div><span class="wt" id="waterTxt"></span></section>
+</div></section>
+<section class="page" aria-label="체중"><div class="wrap">
   <section class="card" id="wCard">
     <h2>체중 <span id="wRange">최근 기록</span></h2>
     <div class="wnow"><b id="wNow">-</b><span id="wWhen"></span><button class="pill" type="button" id="wGoal"></button></div>
@@ -311,6 +328,8 @@ body.lock{overflow:hidden}
     </div>
     <p class="mini" id="wMsg" aria-live="polite"></p>
   </section>
+</div></section>
+<section class="page" aria-label="최근 7일"><div class="wrap">
   <section class="card" id="weekCard">
     <h2>최근 7일 <span>날짜를 누르면 그날 기록이 보여요</span></h2>
     <p class="streak" id="streak"></p>
@@ -319,6 +338,8 @@ body.lock{overflow:hidden}
     <div class="vs"><div><span>성공한 날</span><b id="vsDays">-</b><small id="vsDaysP"></small></div><div><span>체중 변화</span><b id="vsW">-</b><small id="vsWP"></small></div></div>
     <p class="mini">성공: 칼로리는 목표의 110% 이하, 단백질은 목표의 90% 이상 먹은 날이에요. 지금 내 정보 기준으로 계산해요.</p>
   </section>
+</div></section>
+<section class="page" aria-label="더 보기"><div class="wrap">
   <nav class="list" aria-label="더 보기">
     <button class="lrow" type="button" data-open="foods"><b>자주 먹는 식품</b><span class="v" id="rFoods"></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="lrow" type="button" data-open="shop"><b>장보기 목록</b><span class="v" id="rShop"></span><span class="chev" aria-hidden="true">›</span></button>
@@ -326,6 +347,7 @@ body.lock{overflow:hidden}
     <button class="lrow" type="button" data-open="help"><b>백업과 도움말</b><span class="v">기록 복사, 불러오기</span><span class="chev" aria-hidden="true">›</span></button>
   </nav>
   <p class="foot">나의 한끼는 의료 조언이 아니에요. 계산값은 어림값이에요.</p>
+</div></section>
 </main>
 <div class="dim" id="dim" hidden></div>
 <section class="sheet" id="sh-plan" role="dialog" aria-modal="true" aria-labelledby="sh-plan-t" hidden>
@@ -1241,6 +1263,18 @@ function drawRows(){
   $("rShop").textContent=shopLeft?shopLeft+"개 남음":"다 샀어요";
   $("rSetup").textContent=set.goal==="kg"?"주 "+set.wk+"kg 감량":({"300":"천천히 감량","500":"감량","0":"유지"})[set.goal]||"";
 }
+
+// ---- 옆으로 넘기는 화면 ----
+const pager=$("pager"),pgBtns=[...$("pgtabs").children];let pgNow=0;
+const pgSet=i=>{if(i===pgNow)return;pgNow=i;pgBtns.forEach((b,j)=>{b.setAttribute("aria-selected",String(j===i));b.tabIndex=j===i?0:-1})};
+pgBtns.forEach((b,j)=>b.tabIndex=j?-1:0);
+const pgGo=(i,smooth)=>{i=Math.max(0,Math.min(pgBtns.length-1,i));const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;pager.scrollTo({left:i*pager.clientWidth,behavior:smooth&&!reduce?"smooth":"auto"});pgSet(i)};
+pager.addEventListener("scroll",()=>{const w=pager.clientWidth;if(w)pgSet(Math.round(pager.scrollLeft/w))},{passive:true});
+$("pgtabs").addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(b)pgGo(+b.dataset.pg,true)});
+$("pgtabs").addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();pgGo(pgNow+d,true);pgBtns[pgNow].focus()});
+window.addEventListener("resize",()=>pgGo(pgNow,false));
+// 키보드로 다른 화면 안의 칸에 가면 그 화면으로 넘겨요
+pager.addEventListener("focusin",e=>{const pg=e.target.closest(".page");if(pg){const i=[...pager.children].indexOf(pg);if(i!==pgNow)pgGo(i,false)}});
 
 // ---- 아래에서 올라오는 창 ----
 let openId=null,lastFocus=null;
