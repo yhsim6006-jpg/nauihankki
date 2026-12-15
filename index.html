@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="42e0117eba5b">
+<meta name="app-build" content="16e998a8e3d1">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -281,11 +281,13 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .tools2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bklast{font-size:14px;font-weight:600;margin:4px 0 10px}.bkask{margin-top:12px;padding:14px;border-radius:14px;background:var(--warnBg)}.bkask p{margin:0 0 10px;font-weight:600;color:var(--warn)}
 .adv{border-top:1px solid var(--border);padding-top:4px}.adv summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:12px 0}.adv>.form{margin-top:8px}.adv>.mini{margin:0 0 4px}
+.todo{padding:14px 16px;margin:0 0 12px}.todoh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.todoh b{font-size:15px}.todoh button{border:0;background:none;color:var(--text-sub);font:inherit;font-size:13px;padding:8px 0 8px 8px;min-height:36px;cursor:pointer}
+.todo ul{list-style:none;margin:0;padding:0}.todo li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}.todo li:first-child{border-top:0}.todo li .btn{flex:none;min-height:40px;padding:8px 14px;font-size:14px}
 .mkplan{width:100%;margin-top:16px;min-height:50px}
 .defnote{display:block;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.5;color:var(--text-sub);background:var(--field);border:0;border-radius:12px;padding:10px 12px;margin:0 0 12px;cursor:pointer}
 .other{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}.other summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:6px 0}
 .lgmore{margin-top:12px}.duo.lgmore .btn{font-size:14px;line-height:1.3;padding:10px 8px;white-space:normal;background:var(--field);border-color:var(--border)}
-.form label.lgsave{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-main);min-height:44px}.lgpick .form .lgsave input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;flex:none;accent-color:var(--primary);margin:0}
+.form label.lgsave{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-main);min-height:44px}.lgpick .form .lgsave input,#adv .lgsave input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;flex:none;accent-color:var(--primary);margin:0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .duo .btn{min-height:52px;border-radius:16px;border-color:transparent;background:var(--surface)}
 .duo .logbtn{background:var(--primary);color:#fff;flex-direction:column;gap:0;line-height:1.2}
@@ -353,6 +355,7 @@ body.lock{overflow:hidden}
   <h1 class="hero" id="hero">나의 한끼</h1>
   <div class="card need" id="needSetup" hidden><p id="needMsg"></p><button class="btn primary" type="button" data-open="setup">내 정보 채우기</button></div>
   <div id="planArea">
+    <div class="card todo" id="todo" hidden><div class="todoh"><b>오늘 할 일</b><button type="button" id="todoHide">오늘은 그만 보기</button></div><ul id="todoList"></ul></div>
     <button class="defnote" type="button" id="defNote" hidden>기본값으로 만든 식단이에요. 운동 시간·식사 시간은 '내 정보 → 고급 설정'에서 바꿀 수 있어요.</button>
     <div class="tray" id="tray" aria-label="오늘 식사, 누르면 먹음 체크"></div>
     <div class="stats">
@@ -478,6 +481,7 @@ body.lock{overflow:hidden}
       <label>쉐이크 1회 단백질 (g)<input id="f-shp" type="number" inputmode="numeric" min="5" max="60" step="1"></label>
       <label>쉐이크 1회 칼로리 (kcal)<input id="f-shk" type="number" inputmode="numeric" min="30" max="400" step="5"></label>
       <p class="mini full" id="snNote">추천 시간은 식사와 운동 사이 빈 시간을 고르게 나눠서 정해요. 운동 전·후 쉐이크는 운동하는 날 자동으로 들어가요. 쉐이크 값은 제품 라벨의 1회 제공량을 넣어 주세요.</p>
+      <label class="full lgsave"><input type="checkbox" id="nudgeOn">앱 안 안내 보기 (홈의 '오늘 할 일' 카드)</label>
     </div></details>
   </form>
     <button class="btn primary mkplan" type="button" id="makePlan">내 식단 만들기</button>
@@ -861,7 +865,7 @@ function autoGoal(){if(get("dp-goalManual",0))return false;const g=+set.gw,w=+se
 // 예전부터 쓰던 사람은 목표를 직접 고른 것으로 보고, 고급 설정을 펼쳐 둬요
 function migrate(){if(get("dp-set",null)===null)return;if(get("dp-goalManual",null)===null)put("dp-goalManual",1);if(get("dp-advTouched",null)===null)put("dp-advTouched",1)}
 if(firstRun){put("dp-goalManual",0);put("dp-advTouched",0)}else migrate();
-const advOpen=()=>{$("adv").open=!!get("dp-advTouched",1)};
+const advOpen=()=>{$("adv").open=!!get("dp-advTouched",1);$("nudgeOn").checked=get("dp-nudgeOn",1)!==0};
 advOpen();
 fillEmptyTimes();
 for(const k of ids)$("f-"+k).value=set[k];
@@ -884,7 +888,8 @@ function roll(){
   lkey="dp-log-"+dk(d);flog=getLog(lkey);
   wkey="dp-water-"+dk(d);water=getWater();shopKey=mkShop();setToday();return true;
 }
-function draw(){roll();if(get("dp-set",null)!==null&&autoGoal()){put("dp-set",set);$("f-goal").value=set.goal;showMeals()}draw0();extra()}
+let homeAt=null;
+function draw(){roll();homeAt=null;if(get("dp-set",null)!==null&&autoGoal()){put("dp-set",set);$("f-goal").value=set.goal;showMeals()}draw0();drawTodo();extra()}
 function draw0(){
   const r=calc(set);
   const warnsLive=$("warns"),warns=document.createElement("div");
@@ -973,6 +978,7 @@ $("form").addEventListener("input",e=>{
 const shortWhat=h=>plainOf(h).replace(/단백질 식품으로 단백질 /g,"단백질 식품 ").replace(/밥 약 /g,"밥 ").replace(/ \+ /g,", ").replace(/ \(밥은 빼기\)/,"");
 const toggle=id=>{if(roll())draw();done[id]=!done[id];put(dkey,done);draw()};
 function drawHome(B,r,k,p,nm){
+  homeAt={B,nm};
   const left=B.kT-k;
   const hero=$("hero");hero.textContent="";
   const em=document.createElement("em");
@@ -1011,6 +1017,42 @@ function drawHome(B,r,k,p,nm){
   box.append(nb,bt);
   const warnN=r.w.length;$("mainWarn").hidden=!warnN;$("mainWarn").textContent=warnN?"확인할 점이 "+warnN+"개 있어요. 눌러서 내 정보에서 보기":"";
 }
+// ---- 오늘 할 일: 빠뜨린 식사 체크, 체중 기록, 백업 (최대 2개) ----
+const mealName=m=>(m<11*60?"아침":m<16*60?"점심":"저녁")+"("+fmt(m)+")";
+function todoItems(){
+  const out=[];if(!homeAt)return out;
+  const {B,nm}=homeAt,RP=replOf(flog,day);
+  const late=B.list.filter(s=>/^m\d$/.test(s.key)&&!s.opt&&nm>s.m+60&&!done[day+"-"+s.key]&&!RP.has(s.key));
+  if(late.length){const s=late[late.length-1];out.push({k:"meal",t:mealName(s.m)+" 체크를 안 했어요",b:"체크하기",id:day+"-"+s.key})}
+  const last=wlog.length?wlog[wlog.length-1].d:null,gap=last?Math.floor((new Date(ymd(new Date())+"T00:00:00")-new Date(last+"T00:00:00"))/864e5):null;
+  if(gap===null)out.push({k:"weight",t:"아직 체중 기록이 없어요",b:"기록하기"});
+  else if(gap>3)out.push({k:"weight",t:"체중 기록한 지 "+gap+"일 됐어요",b:"기록하기"});
+  const lb=get("dp-lastBackup",0),bd=lb?daysAgo(lb):null;
+  if(bd===null)out.push({k:"backup",t:"아직 백업한 적이 없어요",b:"백업하기"});
+  else if(bd>14)out.push({k:"backup",t:"마지막 백업이 "+bd+"일 전이에요",b:"백업하기"});
+  return out;
+}
+function drawTodo(){
+  const box=$("todo"),ul=$("todoList");
+  const on=get("dp-nudgeOn",1)!==0;
+  const h=get("dp-nudgeHide",null),hid=h&&h.d===ymd(new Date())&&Array.isArray(h.k)?h.k:[];
+  const all=on?todoItems().filter(x=>!hid.includes(x.k)):[],it=all.slice(0,2);
+  box.hidden=!it.length;ul.textContent="";
+  for(const x of it){const li=document.createElement("li");const sp=document.createElement("span");sp.textContent=x.t;
+    const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=x.b;b.dataset.k=x.k;if(x.id)b.dataset.id=x.id;
+    li.append(sp,b);ul.appendChild(li)}
+  // 그만 보기는 지금 해당하는 안내를 모두 오늘 하루 숨겨요 (그 뒤 새로 생긴 안내는 보여요)
+  box.dataset.k=all.map(x=>x.k).join(",");
+}
+$("todoList").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;
+  if(b.dataset.k==="meal"){if(!done[b.dataset.id])toggle(b.dataset.id)}
+  else if(b.dataset.k==="weight"){pgGo(1,true);if($("wEdit").hidden)$("wOpen").click();setTimeout(()=>{try{$("w-w").focus({preventScroll:true})}catch(e){}},400)}
+  else if(b.dataset.k==="backup")$("bkSave").click();
+});
+$("todoHide").addEventListener("click",()=>{const t=ymd(new Date()),h=get("dp-nudgeHide",null),old=h&&h.d===t&&Array.isArray(h.k)?h.k:[];
+  put("dp-nudgeHide",{d:t,k:[...new Set([...old,...$("todo").dataset.k.split(",").filter(Boolean)])]});drawTodo()});
+$("nudgeOn").addEventListener("change",()=>{put("dp-nudgeOn",$("nudgeOn").checked?1:0);drawTodo()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
 $("tray").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;if(b.dataset.alt)openLog(b.dataset.alt);else toggle(b.dataset.id)});
 $("next").addEventListener("click",e=>{const a=e.target.closest("button[data-alt]");if(a){openLog(a.dataset.alt);return}const b=e.target.closest("button[data-id]");if(b)toggle(b.dataset.id)});
 $("plan").addEventListener("click",e=>{
@@ -1055,7 +1097,8 @@ function applyData(data){
 }
 // 나중에 더한 키: 키 이름 → 값 확인 함수 (맞지 않으면 undefined)
 const b01=v=>v===0||v===1?v:undefined;
-const EXTRA={"dp-goalManual":b01,"dp-advTouched":b01};
+const EXTRA={"dp-goalManual":b01,"dp-advTouched":b01,"dp-nudgeOn":b01,
+  "dp-nudgeHide":v=>v&&typeof v==="object"&&typeof v.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.d)&&Array.isArray(v.k)?{d:v.d,k:v.k.filter(x=>["meal","weight","backup"].includes(x))}:undefined};
 // 저장소에서 다시 읽어 화면 상태를 맞춰요
 function reloadState(){
   migrate();advOpen();set=fix(get("dp-set",null));foods=fixFoods(get("dp-foods",[]));wlog=fixLog(get("dp-wlog",[]));
