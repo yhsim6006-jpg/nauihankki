@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="79c5706cbdf5">
+<meta name="app-build" content="2339fac41a25">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -432,9 +432,9 @@ body.lock{overflow:hidden}
     <p class="mini lead">입력하면 식단이 바로 바뀌어요. 입력값은 이 브라우저에만 저장돼요.</p>
   <form class="form" id="form">
     <label>성별<select id="f-sex"><option value="m">남성</option><option value="f">여성</option></select></label>
-    <label>나이<input id="f-age" type="number" inputmode="numeric" min="10" max="90"></label>
-    <label>키 (cm)<input id="f-ht" type="number" inputmode="decimal" min="130" max="210"></label>
-    <label>체중 (kg)<input id="f-wt" type="number" inputmode="decimal" min="35" max="200" step="0.1"></label>
+    <label>나이<input id="f-age" type="number" placeholder="0" inputmode="numeric" min="10" max="90"></label>
+    <label>키 (cm)<input id="f-ht" type="number" placeholder="0" inputmode="decimal" min="130" max="210"></label>
+    <label>체중 (kg)<input id="f-wt" type="number" placeholder="0" inputmode="decimal" min="35" max="200" step="0.1"></label>
     <label>평소 활동량 (운동 빼고)<select id="f-act"><option value="1.2">주로 앉아서 지내요</option><option value="1.4">서서 많이 움직여요</option><option value="1.6">몸 쓰는 일을 해요</option></select></label>
     <label>주당 운동일<select id="f-days"><option value="0">0일</option><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option><option value="6">6일</option><option value="7">7일</option></select></label>
     <label>목표<select id="f-goal"><option value="300">천천히 감량</option><option value="500">감량</option><option value="0">유지</option><option value="kg">주당 kg 직접 정하기</option></select></label>
@@ -443,9 +443,9 @@ body.lock{overflow:hidden}
     <label>일어나는 시간<input id="f-wake" type="time"></label>
     <label>운동 시작 시간<input id="f-ex" type="time"></label>
     <label class="full">운동 종류<select id="f-etype"><option value="cardio">유산소</option><option value="weight">근력</option><option value="both">유산소 + 근력</option></select></label>
-    <label id="l-cmin">유산소 시간 (분)<input id="f-cmin" type="number" inputmode="numeric" min="5" max="180" step="5"></label>
+    <label id="l-cmin">유산소 시간 (분)<input id="f-cmin" type="number" placeholder="0" inputmode="numeric" min="5" max="180" step="5"></label>
     <label id="l-cint">유산소 강도<select id="f-cint"><option value="1">가볍게 (걷기)</option><option value="2">보통 (빠른 걷기)</option><option value="3">힘들게 (달리기)</option></select></label>
-    <label id="l-wmin">근력 시간 (분)<input id="f-wmin" type="number" inputmode="numeric" min="10" max="180" step="5"></label>
+    <label id="l-wmin">근력 시간 (분)<input id="f-wmin" type="number" placeholder="0" inputmode="numeric" min="10" max="180" step="5"></label>
     <label id="l-wint">근력 강도<select id="f-wint"><option value="1">가볍게 (맨몸)</option><option value="2">보통 (일반 헬스)</option><option value="3">힘들게 (고중량)</option></select></label>
     <label>내 기초대사량 (kcal, 선택)<input id="f-bmr" type="number" inputmode="numeric" min="800" max="4000" step="10" placeholder="비우면 자동 계산"></label>
     <label>하루 식사 횟수<select id="f-n"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
@@ -626,7 +626,7 @@ const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
 const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={bmr:"",sex:"m",age:35,ht:173,wt:75,gw:"",act:"1.2",days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"20",cint:"2",wmin:"40",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
+const DEF={bmr:"",sex:"m",age:"",ht:"",wt:"",gw:"",act:"1.2",days:"0",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"",cint:"2",wmin:"",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
 const PRE={1:["13:00"],2:["12:30","20:00"],3:["08:00","12:30","19:30"],4:["08:00","12:00","16:00","20:00"],5:["07:30","10:30","13:30","16:30","20:00"]};
 const FIELDS=Object.keys(DEF);
 const TIME=/^\d{2}:\d{2}$/;
@@ -634,6 +634,8 @@ const toMin=t=>{if(!TIME.test(t))return null;const[h,m]=t.split(":").map(Number)
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const fix=o=>{const s={...DEF};if(o&&typeof o==="object"){for(const k of FIELDS)if(o[k]!==undefined&&o[k]!==null&&String(o[k]).length<8)s[k]=String(o[k]);
   // 예전 기록: 운동 시간 하나만 있던 때는 근력 운동으로 옮겨요
+  if(o.cmin===undefined&&o.wmin===undefined){s.cmin="20";s.wmin="40"}
+  if(o.days===undefined)s.days="4";
   if(o.etype===undefined&&o.dur!==undefined&&+o.dur>0){s.etype="weight";s.wmin=String(Math.round(+o.dur))}
   // 예전 기록: 식사 1~2번이면 아침 쉐이크와 간식 1번이 자동으로 들어갔어요. 같은 모양으로 옮겨요.
   if(o.sc===undefined){const n=+s.n||2;s.sc=n<=2?"2":"0";s.y1="sh";s.y2=o.snack==="none"?"sh":(SNKT[o.snack]?o.snack:"yo");if(o.snack==="none"&&n<=2)s.sc="1"}}
@@ -706,8 +708,8 @@ function calc(s){
   if(age<18)return {stop:"이 도구는 성인용이에요. 18세 미만은 성장기라 칼로리를 줄이는 식단을 혼자 계획하지 말고, 보호자와 함께 의사나 영양사와 상의하세요."};
   if(age>90||ht<130||ht>210||wt<35||wt>200)return {err:"입력값을 확인해 주세요. 나이 18~90, 키 130~210cm, 체중 35~200kg 범위에서 계산해요."};
   const ex=exParts(s);
-  if(ex.c&&!(ex.cm>=5&&ex.cm<=180))return {err:"유산소 시간은 5~180분 사이로 넣어 주세요."};
-  if(ex.w&&!(ex.wm>=10&&ex.wm<=180))return {err:"근력 운동 시간은 10~180분 사이로 넣어 주세요."};
+  if(days>0&&ex.c&&!(ex.cm>=5&&ex.cm<=180))return {err:"유산소 시간은 5~180분 사이로 넣어 주세요."};
+  if(days>0&&ex.w&&!(ex.wm>=10&&ex.wm<=180))return {err:"근력 운동 시간은 10~180분 사이로 넣어 주세요."};
   if(byKg&&!(wk>=0.1&&wk<=5))return {err:"일주일 감량 목표는 0.1~5kg 사이로 넣어 주세요. 처음이라면 주 0.5kg 안팎을 권해요."};
   const def=byKg?Math.round(wk*7700/7):(+s.goal||0); // 체지방 1kg ≈ 7,700kcal
   const n=Math.min(5,Math.max(1,+s.n||2));
