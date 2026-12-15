@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="2339fac41a25">
+<meta name="app-build" content="35659eddc2df">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -279,6 +279,8 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .sbody .lead{margin-top:0}
 .sh3{font-size:16px;font-weight:700;margin:22px 0 4px}
 .tools2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bklast{font-size:14px;font-weight:600;margin:4px 0 10px}.bkask{margin-top:12px;padding:14px;border-radius:14px;background:var(--warnBg)}.bkask p{margin:0 0 10px;font-weight:600;color:var(--warn)}
+.other{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}.other summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:6px 0}
 .lgmore{margin-top:12px}.duo.lgmore .btn{font-size:14px;line-height:1.3;padding:10px 8px;white-space:normal;background:var(--field);border-color:var(--border)}
 .form label.lgsave{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-main);min-height:44px}.lgpick .form .lgsave input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;flex:none;accent-color:var(--primary);margin:0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -396,7 +398,7 @@ body.lock{overflow:hidden}
     <button class="lrow" type="button" data-open="foods"><b>자주 먹는 식품</b><span class="v" id="rFoods"></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="lrow" type="button" data-open="shop"><b>장보기 목록</b><span class="v" id="rShop"></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="lrow" type="button" data-open="setup"><b>내 정보</b><span class="v" id="rSetup"></span><span class="chev" aria-hidden="true">›</span></button>
-    <button class="lrow" type="button" data-open="help"><b>백업과 도움말</b><span class="v">기록 복사, 불러오기</span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="lrow" type="button" data-open="help"><b>백업과 도움말</b><span class="v" id="rBk">기록 파일 저장, 불러오기</span><span class="chev" aria-hidden="true">›</span></button>
   </nav>
   <p class="foot">나의 한끼는 의료 조언이 아니에요. 계산값은 어림값이에요.</p>
 </div></section>
@@ -585,6 +587,32 @@ body.lock{overflow:hidden}
   <div class="shead"><h2 id="sh-help-t">백업과 도움말</h2><button class="btn close" type="button" data-close>닫기</button></div>
   <div class="sbody">
     <div class="tips">
+      <h3 class="sh3">저장과 백업</h3>
+      <p id="storeNote">기록은 이 기기에만 저장돼요. 폰을 바꾸기 전에 '기록 파일로 저장'을 눌러 주세요.</p>
+      <p class="bklast" id="bkLast"></p>
+      <div class="tools2"><button class="btn primary" id="bkSave" type="button">기록 파일로 저장</button><button class="btn" id="bkLoad" type="button">기록 파일 불러오기</button></div>
+      <input id="bkFile" type="file" accept=".json,application/json" hidden>
+      <div class="bkask" id="bkAsk" hidden>
+        <p id="bkQ"></p>
+        <div class="tools2"><button class="btn" id="bkNo" type="button">취소</button><button class="btn primary" id="bkYes" type="button">바꾸기</button></div>
+      </div>
+      <button class="btn wide" id="bkUndo" type="button" hidden>불러오기 전 기록으로 되돌리기</button>
+      <details class="other">
+        <summary>다른 방법</summary>
+        <p class="mini">기록을 글자로 복사해 메모 앱 등에 붙여 두는 방법이에요.</p>
+        <div class="tools">
+          <button class="btn" id="copy" type="button">기록 복사</button>
+          <button class="btn" id="imp" type="button">기록 붙여넣기</button>
+        </div>
+        <div id="impBox" hidden>
+          <textarea id="impText" aria-label="복사해 둔 기록 붙여넣기" placeholder="복사해 둔 기록을 여기에 붙여넣으세요"></textarea>
+          <div class="tools"><button class="btn" id="impGo" type="button">불러오기</button></div>
+        </div>
+      </details>
+      <div class="tools"><button class="btn" id="wipe" type="button">모든 기록 지우기</button></div>
+      <div id="msg" aria-live="polite"></div>
+    </div>
+    <div class="tips">
       <h3 class="sh3">단백질 · 탄수화물 고르기</h3>
       <ul>
         <li><b>단백질</b>: 닭가슴살, 닭다리살(껍질 제거), 소고기 우둔·홍두깨, 돼지 안심, 연어, 흰살생선, 두부, 계란</li>
@@ -601,20 +629,6 @@ body.lock{overflow:hidden}
         <li>운동 중엔 물을 자주 마셔요. 땀을 많이 흘리거나 운동이 길어지는 날엔 이온음료를 더해도 돼요. 운동하는 날 식단에 선택 항목으로 있어요.</li>
         <li>운동 중량이 2주 넘게 계속 떨어지면 하루 100~200kcal를 밥으로 늘려 보세요.</li>
       </ul>
-    </div>
-    <div class="tips">
-      <h3 class="sh3">저장과 백업</h3>
-      <p id="storeNote">입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 영양성분표 사진은 읽을 때만 Claude로 보내고, 사진 자체는 저장하지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 브라우저 데이터를 지우면 함께 지워져요.</p>
-      <div class="tools">
-        <button class="btn" id="copy" type="button">기록 복사</button>
-        <button class="btn" id="imp" type="button">기록 붙여넣기</button>
-        <button class="btn" id="wipe" type="button">모든 기록 지우기</button>
-      </div>
-      <div id="impBox" hidden>
-        <textarea id="impText" aria-label="복사해 둔 기록 붙여넣기" placeholder="복사해 둔 기록을 여기에 붙여넣으세요"></textarea>
-        <div class="tools"><button class="btn" id="impGo" type="button">불러오기</button></div>
-      </div>
-      <div id="msg" aria-live="polite"></div>
     </div>
     <p class="notice"><b>의료 조언이 아니에요.</b> 일반적인 식단 계획을 돕는 도구예요. 질환이 있거나, 약을 먹고 있거나, 임신·수유 중이거나, 식사 장애를 겪었거나 겪고 있다면 시작 전에 의사나 영양사와 먼저 상의하세요. 계산값은 어림값이라 결과를 보장하지 않아요.</p>
   </div>
@@ -990,34 +1004,119 @@ $("copy").addEventListener("click",()=>{
   copyText(JSON.stringify(data)).then(ok=>msg(ok?"복사했어요. 메모 앱 등에 붙여넣어 보관하세요.":"복사가 막혀 있어요. 이 브라우저에서는 백업 복사를 쓸 수 없어요."));
 });
 $("imp").addEventListener("click",()=>{$("impBox").hidden=!$("impBox").hidden;msg("")});
-$("impGo").addEventListener("click",()=>{
-  let data;
-  try{data=JSON.parse($("impText").value)}catch(e){msg("기록 형식이 맞지 않아요. '기록 복사'로 만든 내용을 그대로 붙여넣어 주세요.");return}
-  if(!data||typeof data!=="object"){msg("기록 형식이 맞지 않아요.");return}
+// 기록 넣기(붙여넣기·파일 공통): 아는 키만 형식을 확인해서 넣어요
+const SKIP=new Set(["dp-preImport","dp-lastBackup"]);
+function applyData(data){
   let n=0;
   for(const [k,v] of Object.entries(data)){
+    if(SKIP.has(k))continue;
     if(k==="dp-set"){set=fix(v);put("dp-set",set);n++}
     else if(k==="dp-foods"){foods=fixFoods(v);put("dp-foods",foods);n++}
     else if(k==="dp-wlog"){wlog=fixLog(v);put("dp-wlog",wlog);n++}
+    else if(k==="dp-tab"&&(v==="work"||v==="rest")){put(k,v);n++}
     else if(/^dp-water-\d{4}-\d{1,2}-\d{1,2}$/.test(k)){const c=Math.round(+v);if(c>=0&&c<=8){put(k,c);n++}}
     else if(/^dp-shop-\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(v)){put(k,v.filter(x=>typeof x==="string").slice(0,60).map(x=>x.slice(0,40)));n++}
     else if(/^dp-log-\d{4}-\d{1,2}-\d{1,2}$/.test(k)){const a=fixLogArr(v);if(a.length){put(k,a);n++}}
     else if(/^dp-chk-\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&v&&typeof v==="object"){const c={};for(const [a,b] of Object.entries(v))if(/^(work|leg|rest)-[a-z0-9]+$/.test(a))c[a]=!!b;put(k,c);n++}
+    else if(EXTRA[k]){const x=EXTRA[k](v);if(x!==undefined){put(k,x);n++}}
   }
+  return n;
+}
+// 나중에 더한 키: 키 이름 → 값 확인 함수 (맞지 않으면 undefined)
+const EXTRA={};
+// 저장소에서 다시 읽어 화면 상태를 맞춰요
+function reloadState(){
+  set=fix(get("dp-set",null));foods=fixFoods(get("dp-foods",[]));wlog=fixLog(get("dp-wlog",[]));
   fillEmptyTimes();for(const k of ids)$("f-"+k).value=set[k];
   editId=null;$("fForm").hidden=true;showMeals();drawFoods();
   done=get(dkey,{});if(!done||typeof done!=="object")done={};
-  flog=getLog(lkey);
-  water=getWater();
+  flog=getLog(lkey);water=getWater();
+}
+$("impGo").addEventListener("click",()=>{
+  let data;
+  try{data=JSON.parse($("impText").value)}catch(e){msg("기록 형식이 맞지 않아요. '기록 복사'로 만든 내용을 그대로 붙여넣어 주세요.");return}
+  if(!data||typeof data!=="object"){msg("기록 형식이 맞지 않아요.");return}
+  const n=applyData(data);
+  reloadState();
   $("impText").value="";$("impBox").hidden=true;
   msg(n?"기록을 불러왔어요.":"불러올 기록이 없어요.");draw();
+});
+// ---- 기록 파일로 저장 / 불러오기 ----
+const APPNAME="나의 한끼",APPNAMES=["나의 한끼"],BKV=1;
+const bkName=()=>APPNAME.replace(/\s/g,"")+"_백업_"+ymd(new Date())+".json";
+const mdOf=t=>{const x=new Date(t);return (x.getMonth()+1)+"월 "+x.getDate()+"일"};
+const daysAgo=t=>{const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
+function drawBk(){
+  const t=get("dp-lastBackup",null),ok=typeof t==="number"&&t>0;
+  const n=ok?daysAgo(t):0;
+  $("bkLast").textContent=ok?"마지막 백업: "+mdOf(t)+" ("+(n<=0?"오늘":n+"일 전")+")":"아직 백업한 적이 없어요";
+  $("bkUndo").hidden=!get("dp-preImport",null);
+}
+function bkData(){
+  const o={app:APPNAME,version:BKV,savedAt:new Date().toISOString()};
+  for(const k of allKeys())if(!SKIP.has(k))o[k]=get(k,null);
+  o["dp-set"]=set;return o;
+}
+$("bkSave").addEventListener("click",async()=>{
+  const name=bkName(),text=JSON.stringify(bkData());
+  const done1=()=>{put("dp-lastBackup",Date.now());drawBk();draw()};
+  let file=null;try{file=new File([text],name,{type:"application/json"})}catch(e){}
+  if(file&&navigator.canShare&&navigator.share){
+    let can=false;try{can=navigator.canShare({files:[file]})}catch(e){}
+    if(can){
+      try{await navigator.share({files:[file],title:name});done1();msg("기록 파일을 저장했어요. 폰을 바꾸면 새 폰에서 '기록 파일 불러오기'로 넣어 주세요.");return}
+      catch(e){if(e&&e.name==="AbortError"){msg("저장을 취소했어요.");return}}
+    }
+  }
+  try{
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    done1();msg("기록 파일("+name+")을 내려받았어요. 파일 앱이나 다운로드 폴더에서 찾을 수 있어요.");
+  }catch(e){msg("이 브라우저에서는 파일로 저장하지 못했어요. 아래 '다른 방법'의 기록 복사를 써 주세요.")}
+});
+let bkPending=null;
+$("bkLoad").addEventListener("click",()=>{$("bkFile").value="";$("bkFile").click()});
+$("bkFile").addEventListener("change",async()=>{
+  const f=$("bkFile").files&&$("bkFile").files[0];if(!f)return;
+  bkPending=null;$("bkAsk").hidden=true;
+  if(f.size>5e6){msg("파일이 너무 커요. 이 앱에서 저장한 기록 파일인지 확인해 주세요.");return}
+  let data;
+  try{data=JSON.parse(await f.text())}catch(e){msg("기록 파일 형식이 아니에요. 바뀐 건 없어요.");return}
+  if(!data||typeof data!=="object"||Array.isArray(data)){msg("기록 파일 형식이 아니에요. 바뀐 건 없어요.");return}
+  if(!APPNAMES.includes(data.app)){msg("이 앱에서 저장한 기록 파일이 아니에요. 바뀐 건 없어요.");return}
+  if(!(Number.isInteger(data.version)&&data.version>=1)){msg("기록 파일 형식 버전을 알 수 없어요. 바뀐 건 없어요.");return}
+  if(data.version>BKV){msg("더 새 버전 앱에서 저장한 파일이에요. 앱을 업데이트한 뒤 불러와 주세요. 바뀐 건 없어요.");return}
+  if(!data["dp-set"]||typeof data["dp-set"]!=="object"){msg("파일 안에 내 정보가 없어요. 바뀐 건 없어요.");return}
+  const t=Date.parse(data.savedAt);
+  bkPending=data;
+  $("bkQ").textContent="지금 기록을 이 파일로 바꿀까요?"+(isFinite(t)?" (저장 날짜: "+mdOf(t)+")":"");
+  $("bkAsk").hidden=false;msg("");
+  try{$("bkAsk").scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}
+});
+$("bkNo").addEventListener("click",()=>{bkPending=null;$("bkAsk").hidden=true;msg("불러오기를 취소했어요. 바뀐 건 없어요.")});
+const snapshot=()=>{const o={};for(const k of allKeys())if(!SKIP.has(k)){try{o[k]=localStorage.getItem(k)}catch(e){}}return o};
+const clearData=()=>{for(const k of allKeys())if(!SKIP.has(k)){try{localStorage.removeItem(k)}catch(e){}}};
+$("bkYes").addEventListener("click",()=>{
+  const data=bkPending;if(!data)return;bkPending=null;$("bkAsk").hidden=true;
+  try{localStorage.setItem("dp-preImport",JSON.stringify({at:Date.now(),data:snapshot()}))}catch(e){msg("저장 공간이 부족해서 불러오지 못했어요. 바뀐 건 없어요.");return}
+  clearData();
+  const n=applyData(data);
+  reloadState();drawBk();draw();
+  msg(n?"기록을 불러왔어요. 잘못 불러왔다면 '되돌리기'를 눌러 주세요.":"불러올 기록이 없어요.");
+});
+$("bkUndo").addEventListener("click",()=>{
+  const p=get("dp-preImport",null);if(!p||!p.data){drawBk();return}
+  clearData();
+  for(const [k,v] of Object.entries(p.data))if(k.startsWith("dp-")&&!SKIP.has(k)&&typeof v==="string"){try{localStorage.setItem(k,v)}catch(e){}}
+  try{localStorage.removeItem("dp-preImport")}catch(e){}
+  reloadState();drawBk();draw();msg("불러오기 전 기록으로 되돌렸어요.");
 });
 let armed=0;
 $("wipe").addEventListener("click",()=>{
   if(!armed){armed=1;$("wipe").textContent="한 번 더 누르면 모두 지워져요";setTimeout(()=>{armed=0;$("wipe").textContent="모든 기록 지우기"},5000);return}
   armed=0;$("wipe").textContent="모든 기록 지우기";
   try{for(const k of allKeys())localStorage.removeItem(k)}catch(e){}
-  set={...DEF};done={};flog=[];foods=[];wlog=[];water=0;editId=null;fillEmptyTimes();$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
+  drawBk();set={...DEF};done={};flog=[];foods=[];wlog=[];water=0;editId=null;fillEmptyTimes();$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
   msg("입력값, 체크 기록, 체중 기록을 모두 지웠어요.");draw();
 });
 
@@ -1288,7 +1387,6 @@ if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어�
   for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
   $("fOcrHint").hidden=false;
   if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요.","");
-  $("storeNote").textContent=WEB?"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 브라우저에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기나 다른 브라우저에서는 이어지지 않고, 사파리 방문 기록·웹사이트 데이터를 지우면 함께 지워져요. 아이폰에서는 홈 화면에 추가해서 쓰면 기록이 더 안전하게 남아요. 기기를 바꾸거나 혹시 모를 때를 위해 아래 '기록 복사'로 가끔 백업해 두세요.":"입력값, 체크 기록, 자주 먹는 식품, 체중·물 기록은 이 기기의 이 앱에만 저장돼요. 인터넷으로 보내지 않아요. 다른 기기에서는 이어지지 않고, 앱을 지우거나 앱 데이터를 지우면 함께 지워져요. 기기를 바꿀 때는 아래 '기록 복사'로 옮기세요.";
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
   $("form").previousElementSibling.textContent="입력하면 식단이 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
 }
@@ -2047,6 +2145,7 @@ $("saveImg").addEventListener("click",async()=>{
 $("imgClose").addEventListener("click",()=>{$("imgBox").hidden=true});
 $("imgShare").addEventListener("click",()=>{if(!lastFile)return;navigator.share({files:[lastFile]}).catch(()=>{})});
 
+drawBk();
 draw();
 if(firstRun)openSheet("setup");
 const timer=setInterval(draw,60000);
