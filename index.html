@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>나의 한끼</title>
-<meta name="claude:search" content="나의 한끼(감량 식단표). 체중, 키, 나이, 운동 일수, 목표, 하루 식사 횟수(1~5번)를 넣으면 하루 칼로리와 단백질을 계산해 운동하는 날·쉬는 날 식단 시간표를 만들어 주는 페이지. 단백질 식품 100g당 단백질 표에서 식사마다 필요한 무게를 보여주고, 먹은 항목을 체크하면 하루 합계가 막대로 표시된다. 다이어트 식단 플래너, 단백질 계산기, 밀 플랜 체크리스트.">
+<title>컷플랜</title>
+<meta name="claude:search" content="컷플랜(헬스하는 사람을 위한 감량 식단표). 체중, 키, 나이, 운동 일수, 목표, 하루 식사 횟수(1~5번)를 넣으면 하루 칼로리와 단백질을 계산해 운동하는 날·쉬는 날 식단 시간표를 만들어 주는 페이지. 단백질 식품 100g당 단백질 표에서 식사마다 필요한 무게를 보여주고, 먹은 항목을 체크하면 하루 합계가 막대로 표시된다. 다이어트 식단 플래너, 단백질 계산기, 밀 플랜 체크리스트.">
 <link rel="stylesheet" href="fonts/pretendardvariable.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="나의 한끼">
+<meta name="apple-mobile-web-app-title" content="컷플랜">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="8f4eed8b0ef1">
+<meta name="app-build" content="aa9fd861d425">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -353,7 +353,7 @@ body.lock{overflow:hidden}
 </div></header>
 <main class="pager" id="pager">
 <section class="page" aria-label="오늘"><div class="wrap">
-  <h1 class="hero" id="hero">나의 한끼</h1>
+  <h1 class="hero" id="hero">컷플랜</h1>
   <div class="card need" id="needSetup" hidden><p id="needMsg"></p><button class="btn primary" type="button" data-open="setup">내 정보 채우기</button></div>
   <div id="planArea">
     <div class="card todo" id="todo" hidden><div class="todoh"><b>오늘 할 일</b><button type="button" id="todoHide">오늘은 그만 보기</button></div><ul id="todoList"></ul></div>
@@ -409,7 +409,7 @@ body.lock{overflow:hidden}
     <button class="lrow" type="button" data-open="setup"><b>내 정보</b><span class="v" id="rSetup"></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="lrow" type="button" data-open="help"><b>백업과 도움말</b><span class="v" id="rBk">기록 파일 저장, 불러오기</span><span class="chev" aria-hidden="true">›</span></button>
   </nav>
-  <p class="foot">나의 한끼는 의료 조언이 아니에요. 계산값은 어림값이에요.</p>
+  <p class="foot">컷플랜은 의료 조언이 아니에요. 계산값은 어림값이에요.</p>
 </div></section>
 </main>
 <div class="dim" id="dim" hidden></div>
@@ -1162,7 +1162,7 @@ $("impGo").addEventListener("click",()=>{
   msg(n?"기록을 불러왔어요.":"불러올 기록이 없어요.");draw();
 });
 // ---- 기록 파일로 저장 / 불러오기 ----
-const APPNAME="나의 한끼",APPNAMES=["나의 한끼"],BKV=1;
+const APPNAME="컷플랜",APPNAMES=["컷플랜","나의 한끼"],BKV=1; // 예전 이름으로 만든 백업 파일도 받아요
 const bkName=()=>APPNAME.replace(/\s/g,"")+"_백업_"+ymd(new Date())+".json";
 const mdOf=t=>{const x=new Date(t);return (x.getMonth()+1)+"월 "+x.getDate()+"일"};
 const daysAgo=t=>{const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
@@ -2087,7 +2087,7 @@ function drawShop(r){
   const got=getShop();
   for(const [a,b,c] of rows){const li=document.createElement("li");const lb=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.dataset.n=a;cb.checked=got.includes(a);li.classList.toggle("got",cb.checked);const s1=document.createElement("span");s1.className="n";s1.textContent=a;if(c){const sm=document.createElement("small");sm.textContent=c;s1.appendChild(sm)}const s2=document.createElement("span");s2.className="q";s2.textContent=b;lb.append(cb,s1,s2);li.appendChild(lb);ul.appendChild(li)}
   shopLeft=rows.filter(([a])=>!got.includes(a)).length;drawRows();
-  shopText="나의 한끼 장보기 목록 (일주일)\n"+rows.map(([a,b,c])=>"- "+a+": "+b+(c?" ("+c+")":"")).join("\n");
+  shopText="컷플랜 장보기 목록 (일주일)\n"+rows.map(([a,b,c])=>"- "+a+": "+b+(c?" ("+c+")":"")).join("\n");
 }
 $("shopCopy").addEventListener("click",()=>{if(!shopText)return;copyText(shopText).then(ok=>{$("shopMsg").textContent=ok?"복사했어요. 메모 앱에 붙여넣어 쓰세요.":"이 브라우저에서는 복사가 막혀 있어요."})});
 
@@ -2176,7 +2176,7 @@ async function makeImage(){
   c.width=Wd*2;c.height=H*2;x.scale(2,2);
   x.fillStyle="#ffffff";x.fillRect(0,0,Wd,H);
   x.fillStyle="#10B981";x.fillRect(0,0,Wd,130);
-  x.fillStyle="#ffffff";x.font="900 36px "+FONT;x.fillText("나의 한끼",pad,58);
+  x.fillStyle="#ffffff";x.font="900 36px "+FONT;x.fillText("컷플랜",pad,58);
   x.font="500 20px "+FONT;x.fillText((day==="rest"?"쉬는 날":"운동하는 날")+" · 하루 "+B.kT.toLocaleString()+"kcal · 단백질 "+r.P+"g",pad,98);
   let y=160;
   for(const {s,lines,h} of items){
@@ -2198,7 +2198,7 @@ $("saveImg").addEventListener("click",async()=>{
   try{
     const blob=await makeImage();
     if(!blob){alert("내 정보를 먼저 채워 주세요.");return}
-    const name="나의한끼_"+ymd(new Date())+"_"+(day==="rest"?"쉬는날":"운동하는날")+".png";
+    const name="컷플랜_"+ymd(new Date())+"_"+(day==="rest"?"쉬는날":"운동하는날")+".png";
     const file=new File([blob],name,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       lastFile=file;

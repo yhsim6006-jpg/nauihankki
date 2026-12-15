@@ -1,12 +1,12 @@
-// 나의 한끼 서비스 워커: 처음 한 번 받아 두고 인터넷 없이도 열리게 해요.
-const CACHE = "nauihankki-f1a0008a4e";
+// 컷플랜 서비스 워커: 처음 한 번 받아 두고 인터넷 없이도 열리게 해요.
+const CACHE = "cutplan-6e54ce843d";
 const FILES = ["./", "./fonts/pretendardvariable.css", "./fonts/woff2/PretendardVariable.woff2", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith("nauihankki-") && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith("cutplan-") || k.startsWith("nauihankki-")) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {

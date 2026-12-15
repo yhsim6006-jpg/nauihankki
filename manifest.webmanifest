@@ -1,6 +1,6 @@
 {
- "name": "나의 한끼",
- "short_name": "나의 한끼",
+ "name": "컷플랜",
+ "short_name": "컷플랜",
  "description": "내 몸에 맞춘 하루 칼로리와 단백질, 시간대별 식사 계획",
  "lang": "ko",
  "start_url": "./",
