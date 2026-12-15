@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="16e998a8e3d1">
+<meta name="app-build" content="e769efff350a">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -283,6 +283,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .adv{border-top:1px solid var(--border);padding-top:4px}.adv summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:12px 0}.adv>.form{margin-top:8px}.adv>.mini{margin:0 0 4px}
 .todo{padding:14px 16px;margin:0 0 12px}.todoh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.todoh b{font-size:15px}.todoh button{border:0;background:none;color:var(--text-sub);font:inherit;font-size:13px;padding:8px 0 8px 8px;min-height:36px;cursor:pointer}
 .todo ul{list-style:none;margin:0;padding:0}.todo li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}.todo li:first-child{border-top:0}.todo li .btn{flex:none;min-height:40px;padding:8px 14px;font-size:14px}
+.adjnote{margin:0 0 12px;padding:14px 16px}.adjnote p{margin:0 0 10px;font-size:14px;line-height:1.5}.adjnote .bt{display:flex;gap:8px}.adjnote .btn{min-height:40px;padding:8px 14px;font-size:14px}
 .mkplan{width:100%;margin-top:16px;min-height:50px}
 .defnote{display:block;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.5;color:var(--text-sub);background:var(--field);border:0;border-radius:12px;padding:10px 12px;margin:0 0 12px;cursor:pointer}
 .other{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}.other summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:6px 0}
@@ -356,6 +357,7 @@ body.lock{overflow:hidden}
   <div class="card need" id="needSetup" hidden><p id="needMsg"></p><button class="btn primary" type="button" data-open="setup">내 정보 채우기</button></div>
   <div id="planArea">
     <div class="card todo" id="todo" hidden><div class="todoh"><b>오늘 할 일</b><button type="button" id="todoHide">오늘은 그만 보기</button></div><ul id="todoList"></ul></div>
+    <div class="card adjnote" id="adjNote" hidden><p id="adjMsg"></p><div class="bt"><button class="btn" type="button" id="adjUndo">되돌리기</button><button class="btn" type="button" id="adjOk">알겠어요</button></div></div>
     <button class="defnote" type="button" id="defNote" hidden>기본값으로 만든 식단이에요. 운동 시간·식사 시간은 '내 정보 → 고급 설정'에서 바꿀 수 있어요.</button>
     <div class="tray" id="tray" aria-label="오늘 식사, 누르면 먹음 체크"></div>
     <div class="stats">
@@ -481,6 +483,10 @@ body.lock{overflow:hidden}
       <label>쉐이크 1회 단백질 (g)<input id="f-shp" type="number" inputmode="numeric" min="5" max="60" step="1"></label>
       <label>쉐이크 1회 칼로리 (kcal)<input id="f-shk" type="number" inputmode="numeric" min="30" max="400" step="5"></label>
       <p class="mini full" id="snNote">추천 시간은 식사와 운동 사이 빈 시간을 고르게 나눠서 정해요. 운동 전·후 쉐이크는 운동하는 날 자동으로 들어가요. 쉐이크 값은 제품 라벨의 1회 제공량을 넣어 주세요.</p>
+      <label class="full lgsave"><input type="checkbox" id="autoOn">체중으로 자동 조정</label>
+      <p class="mini full">쓰기 시작한 지 2주가 지나고 체중을 6번 이상 기록하면, 체중이 예상보다 너무 느리게 또는 빠르게 빠질 때 하루 목표를 100kcal씩 맞춰요. 일주일에 한 번까지, 모두 합쳐 ±300kcal까지이고 최소 섭취량 아래로는 내려가지 않아요.</p>
+      <p class="mini full" id="adjSum"></p>
+      <button class="btn full" type="button" id="adjReset" hidden>조정 초기화</button>
       <label class="full lgsave"><input type="checkbox" id="nudgeOn">앱 안 안내 보기 (홈의 '오늘 할 일' 카드)</label>
     </div></details>
   </form>
@@ -654,6 +660,13 @@ const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
 const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// ---- 체중으로 자동 조정: dp-autoAdj {kcal, lastAt, history} ----
+const fixAdj=v=>{const o=v&&typeof v==="object"?v:{};const k=Math.round((+o.kcal||0)/100)*100;
+  const h=Array.isArray(o.history)?o.history.filter(x=>x&&typeof x==="object"&&isFinite(+x.at)&&[-100,100].includes(+x.d)).slice(-20).map(x=>({at:+x.at,d:+x.d,from:Math.round(+x.from||0),to:Math.round(+x.to||0),...(x.undone?{undone:1}:{}),...(x.seen?{seen:1}:{})})):[];
+  return {kcal:Math.max(-300,Math.min(300,k)),lastAt:isFinite(+o.lastAt)&&+o.lastAt>0?+o.lastAt:0,history:h}};
+const getAdj=()=>fixAdj(get("dp-autoAdj",null));
+const adjOn=()=>get("dp-autoOn",1)!==0;
+function curAdj(){return adjOn()?getAdj().kcal:0}
 const DEF={bmr:"",sex:"m",age:"",ht:"",wt:"",gw:"",act:"1.2",days:"0",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"weight",cmin:"",cint:"2",wmin:"60",wint:"2",n:"3",m1:"08:00",m2:"12:30",m3:"19:30",m4:"",m5:"",sc:"2",t1:"16:00",t2:"21:30",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
 // 예전 기본값: 저장된 기록에 빠진 칸은 이 값으로 채워서 예전과 똑같이 보이게 해요
 const OLD_DEF={bmr:"",sex:"m",age:"35",ht:"173",wt:"75",gw:"",act:"1.2",days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"20",cint:"2",wmin:"40",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
@@ -729,7 +742,7 @@ const fixFood=o=>o&&typeof o==="object"&&typeof o.name==="string"&&o.name.trim()
 const fixFoods=a=>Array.isArray(a)?a.slice(0,30).map(fixFood).filter(Boolean):[];
 let foods=fixFoods(get("dp-foods",[]));
 
-function calc(s){
+function calc(s,A=curAdj()){
   const age=+s.age,ht=+s.ht,wt=+s.wt,days=Math.min(7,Math.max(0,+s.days||0)),byKg=s.goal==="kg",wk=+s.wk;
   const w=[];
   if(!(age>0&&ht>0&&wt>0))return {err:"나이, 키, 체중을 모두 입력해 주세요."};
@@ -755,9 +768,10 @@ function calc(s){
   const kC=r10(exC*wt*ex.cm/60),kW=r10(exW*wt*ex.wm/60),exK=kC+kW;
   const tdeeR=bmr*act,tdee=tdeeR+exK,bmi=wt/((ht/100)**2);
   let cut=def;
+  if(bmi<18.5)A=Math.max(0,A); // 저체중이면 자동 조정으로 줄이지 않아요
   if(bmi<18.5&&cut>0){cut=0;w.push("BMI가 18.5 미만이라 감량 대신 유지 칼로리로 계산했어요. 체중을 더 줄이기 전에 의사와 상의하세요.")}
   const floor=Math.max(s.sex==="f"?1200:1500,Math.round(bmr));
-  const tgt=x=>{let t=r50(Math.max(x-cut,floor));if(t<floor)t=Math.ceil(floor/50)*50;return t}; // 50 단위로 맞춰도 최소 섭취량 아래로 내려가지 않게
+  const tgt=x=>{let t=r50(Math.max(x-cut+A,floor));if(t<floor)t=Math.ceil(floor/50)*50;return t}; // 50 단위로 맞춰도 최소 섭취량 아래로 내려가지 않게
   const T=tgt(tdee),Tr=tgt(tdeeR);
   const clamped=cut>0&&(tdeeR-cut<floor||tdee-cut<floor);
   const pace=Math.max(0,(days*(tdee-T)+(7-days)*(tdeeR-Tr))/7700);
@@ -768,7 +782,7 @@ function calc(s){
   const pw=bmi>27?27*(ht/100)**2:wt;
   const P=r5(pw*(cut>0?1.8:1.6));
   if(bmi>27)w.push("단백질 목표는 키에 맞는 체중을 기준으로 계산했어요.");
-  return {T,Tr,P,tdee,tdeeR,bmr,own,bmi,pace,floor,cut,w,byKg,wk,def,exK,kC,kW,ex};
+  return {T,Tr,P,tdee,tdeeR,bmr,own,bmi,pace,floor,cut,w,byKg,wk,def,exK,kC,kW,ex,A};
 }
 
 function build(type,s,r,ctx){
@@ -863,9 +877,13 @@ const fillEmptyTimes=()=>{const R=recSnacks(set,+set.sc||0);let ch=0;for(let i=1
 // 목표: 고급 설정에서 직접 고르기 전까지는 목표 체중으로 정해요 (체중보다 낮으면 감량, 아니면 유지)
 function autoGoal(){if(get("dp-goalManual",0))return false;const g=+set.gw,w=+set.wt,v=g>0&&w>0&&g>=w?"0":"500";if(set.goal===v)return false;set.goal=v;return true}
 // 예전부터 쓰던 사람은 목표를 직접 고른 것으로 보고, 고급 설정을 펼쳐 둬요
-function migrate(){if(get("dp-set",null)===null)return;if(get("dp-goalManual",null)===null)put("dp-goalManual",1);if(get("dp-advTouched",null)===null)put("dp-advTouched",1)}
+function migrate(){if(get("dp-set",null)===null)return;
+  if(!get("dp-setAt",0)){let t=Date.now();const W=get("dp-wlog",[]);if(Array.isArray(W))for(const o of W)if(o&&/^\d{4}-\d{2}-\d{2}$/.test(o.d)){const x=new Date(o.d+"T00:00:00").getTime();if(x<t)t=x}
+    try{for(let i=0;i<localStorage.length;i++){const m=/^dp-(?:chk|log)-(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(localStorage.key(i));if(m){const x=new Date(+m[1],+m[2]-1,+m[3]).getTime();if(x<t)t=x}}}catch(e){}
+    put("dp-setAt",t)}
+if(get("dp-goalManual",null)===null)put("dp-goalManual",1);if(get("dp-advTouched",null)===null)put("dp-advTouched",1)}
 if(firstRun){put("dp-goalManual",0);put("dp-advTouched",0)}else migrate();
-const advOpen=()=>{$("adv").open=!!get("dp-advTouched",1);$("nudgeOn").checked=get("dp-nudgeOn",1)!==0};
+const advOpen=()=>{$("adv").open=!!get("dp-advTouched",1);$("autoOn").checked=adjOn();$("nudgeOn").checked=get("dp-nudgeOn",1)!==0};
 advOpen();
 fillEmptyTimes();
 for(const k of ids)$("f-"+k).value=set[k];
@@ -876,7 +894,7 @@ $("makePlan").addEventListener("click",()=>{
   else if(!(+set.gw>0))m="목표 체중을 넣어 주세요. 지금 체중을 유지하려면 같은 숫자를 넣으면 돼요.";
   else if(r.err||r.stop)m=r.err||r.stop;
   if(m){$("mkMsg").textContent=m;return}
-  $("mkMsg").textContent="";put("dp-set",set);closeSheet();pgGo(0);draw();
+  $("mkMsg").textContent="";put("dp-set",set);if(!get("dp-setAt",0))put("dp-setAt",Date.now());closeSheet();pgGo(0);draw();
 });
 $("defNote").addEventListener("click",()=>{$("adv").open=true;openSheet("setup")});
 const setToday=()=>{$("today").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})};
@@ -889,7 +907,35 @@ function roll(){
   wkey="dp-water-"+dk(d);water=getWater();shopKey=mkShop();setToday();return true;
 }
 let homeAt=null;
-function draw(){roll();homeAt=null;if(get("dp-set",null)!==null&&autoGoal()){put("dp-set",set);$("f-goal").value=set.goal;showMeals()}draw0();drawTodo();extra()}
+// 지난 2주 체중으로 하루 목표를 ±100kcal 맞춰요
+function autoCheck(){
+  if(get("dp-set",null)===null)return;
+  const now=Date.now(),st=get("dp-setAt",0);
+  if(!st){if(!calc(set).err)put("dp-setAt",now);return}
+  if(!adjOn()||now-st<14*864e5)return;
+  const a=getAdj();if(a.lastAt&&now-a.lastAt<7*864e5)return;
+  const r=calc(set);if(r.err||r.stop||r.bmi<18.5)return;
+  const t0=new Date();t0.setHours(0,0,0,0);const dd=n=>ymd(new Date(t0.getTime()-n*864e5));
+  const from=dd(13),mid=dd(6),A1=wlog.filter(o=>o.d>=from&&o.d<mid).map(o=>o.w),A2=wlog.filter(o=>o.d>=mid).map(o=>o.w);
+  if(A1.length+A2.length<6||A1.length<2||A2.length<2)return;
+  const av=x=>x.reduce((s,v)=>s+v,0)/x.length,loss=av(A1)-av(A2);
+  let step=0;
+  if(r.cut>0){const exp=r.pace;if(!(exp>0))return;if(loss<exp*0.5)step=-100;else if(loss>exp*1.5)step=100}
+  else if(r.def===0){if(-loss>0.5)step=-100;else if(-loss<-0.5)step=100}
+  if(!step)return;
+  const nk=Math.max(-300,Math.min(300,a.kcal+step));if(nk===a.kcal)return;
+  const r2=calc(set,nk);if(r2.err||(r2.T===r.T&&r2.Tr===r.Tr))return; // 최소 섭취량에 막히면 그대로
+  a.history.push({at:now,d:nk-a.kcal,from:r.T,to:r2.T});a.kcal=nk;a.lastAt=now;put("dp-autoAdj",a);
+}
+function drawAdj(){
+  const a=getAdj(),h=a.history[a.history.length-1],on=adjOn();
+  const show=on&&h&&!h.undone&&!h.seen&&Date.now()-h.at<7*864e5;
+  $("adjNote").hidden=!show;
+  if(show)$("adjMsg").textContent="지난 2주 체중 변화를 보고 하루 목표를 100kcal "+(h.d<0?"줄였어요":"늘렸어요")+". (지금 "+h.from.toLocaleString()+" → "+h.to.toLocaleString()+"kcal)";
+  $("adjSum").textContent="지금까지 조정: "+(a.kcal?(a.kcal>0?"+":"−")+Math.abs(a.kcal)+"kcal":"없음")+(on?"":" (꺼져 있어서 지금은 쓰지 않아요)");
+  $("adjReset").hidden=!a.kcal;
+}
+function draw(){roll();homeAt=null;autoCheck();drawAdj();if(get("dp-set",null)!==null&&autoGoal()){put("dp-set",set);$("f-goal").value=set.goal;showMeals()}draw0();drawTodo();extra()}
 function draw0(){
   const r=calc(set);
   const warnsLive=$("warns"),warns=document.createElement("div");
@@ -914,6 +960,7 @@ function draw0(){
   $("e-tdee").textContent=r10(r.tdee).toLocaleString()+" kcal";
   $("e-t").textContent=r.T.toLocaleString()+" kcal";
   $("e-tl").textContent=r.cut>0?(r.byKg?"주 "+r.wk+"kg 목표 섭취량 (하루 "+r10(r.tdee-r.T).toLocaleString()+"kcal 줄이기, 운동하는 날)":"감량 목표 섭취량 (운동하는 날)"):"유지 섭취량 (운동하는 날)";
+  if(r.A)$("e-tl").textContent+=", 체중 보고 "+(r.A>0?"+":"−")+Math.abs(r.A)+"kcal 조정";
   for(const t of r.w){const x=document.createElement("div");x.textContent=t;warns.appendChild(x)}
   sync();
   $("gk").textContent=r.T.toLocaleString();$("gkr").textContent=r.Tr.toLocaleString();
@@ -1051,6 +1098,10 @@ $("todoList").addEventListener("click",e=>{const b=e.target.closest("button[data
 });
 $("todoHide").addEventListener("click",()=>{const t=ymd(new Date()),h=get("dp-nudgeHide",null),old=h&&h.d===t&&Array.isArray(h.k)?h.k:[];
   put("dp-nudgeHide",{d:t,k:[...new Set([...old,...$("todo").dataset.k.split(",").filter(Boolean)])]});drawTodo()});
+$("adjUndo").addEventListener("click",()=>{const a=getAdj(),h=a.history[a.history.length-1];if(!h||h.undone)return;a.kcal=Math.max(-300,Math.min(300,a.kcal-h.d));h.undone=1;put("dp-autoAdj",a);draw()});
+$("adjOk").addEventListener("click",()=>{const a=getAdj(),h=a.history[a.history.length-1];if(h){h.seen=1;put("dp-autoAdj",a)}draw()});
+$("adjReset").addEventListener("click",()=>{const a=getAdj();a.kcal=0;for(const h of a.history)h.seen=1;put("dp-autoAdj",a);draw()});
+$("autoOn").addEventListener("change",()=>{put("dp-autoOn",$("autoOn").checked?1:0);draw()});
 $("nudgeOn").addEventListener("change",()=>{put("dp-nudgeOn",$("nudgeOn").checked?1:0);drawTodo()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
 $("tray").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;if(b.dataset.alt)openLog(b.dataset.alt);else toggle(b.dataset.id)});
@@ -1097,7 +1148,8 @@ function applyData(data){
 }
 // 나중에 더한 키: 키 이름 → 값 확인 함수 (맞지 않으면 undefined)
 const b01=v=>v===0||v===1?v:undefined;
-const EXTRA={"dp-goalManual":b01,"dp-advTouched":b01,"dp-nudgeOn":b01,
+const EXTRA={"dp-goalManual":b01,"dp-advTouched":b01,"dp-nudgeOn":b01,"dp-autoOn":b01,
+  "dp-setAt":v=>typeof v==="number"&&v>0&&v<Date.now()+864e5?v:undefined,"dp-autoAdj":v=>v&&typeof v==="object"?fixAdj(v):undefined,
   "dp-nudgeHide":v=>v&&typeof v==="object"&&typeof v.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.d)&&Array.isArray(v.k)?{d:v.d,k:v.k.filter(x=>["meal","weight","backup"].includes(x))}:undefined};
 // 저장소에서 다시 읽어 화면 상태를 맞춰요
 function reloadState(){
