@@ -11,6 +11,6 @@
 
 기록은 쓰는 사람의 기기에만 저장되고 어디로도 보내지 않아요. 의료 조언이 아니에요.
 
-- 식품 자료: 식품의약품안전처 전국통합식품영양성분정보(원재료성식품) 표준데이터, 공공데이터포털
+- 식품 자료: 식품의약품안전처 전국통합식품영양성분정보(원재료성식품·음식·가공식품) 표준데이터, 공공데이터포털
 - 사진 글자 읽기: PaddleOCR 모델(PP-OCRv6 det small, korean PP-OCRv5 rec mobile; RapidOCR ONNX 변환, Apache-2.0) + onnxruntime-web (MIT), `ocr/`
 - 글꼴: Pretendard (SIL Open Font License 1.1, `fonts/LICENSE.txt`)
