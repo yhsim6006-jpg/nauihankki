@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나의 한끼</title>
-<meta name="claude:search" content="나의 한끼(감량 식단표). 체중, 키, 나이, 운동 일수, 목표, 하루 식사 횟수(1~4번)를 넣으면 하루 칼로리와 단백질을 계산해 운동하는 날·쉬는 날 식단 시간표를 만들어 주는 페이지. 단백질 식품 100g당 단백질 표에서 식사마다 필요한 무게를 보여주고, 먹은 항목을 체크하면 하루 합계가 막대로 표시된다. 다이어트 식단 플래너, 단백질 계산기, 밀 플랜 체크리스트.">
+<meta name="claude:search" content="나의 한끼(감량 식단표). 체중, 키, 나이, 운동 일수, 목표, 하루 식사 횟수(1~5번)를 넣으면 하루 칼로리와 단백질을 계산해 운동하는 날·쉬는 날 식단 시간표를 만들어 주는 페이지. 단백질 식품 100g당 단백질 표에서 식사마다 필요한 무게를 보여주고, 먹은 항목을 체크하면 하루 합계가 막대로 표시된다. 다이어트 식단 플래너, 단백질 계산기, 밀 플랜 체크리스트.">
 <link rel="stylesheet" href="fonts/pretendardvariable.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="e769efff350a">
+<meta name="app-build" content="8f4eed8b0ef1">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -509,21 +509,18 @@ body.lock{overflow:hidden}
   <div class="sbody">
   <p>자주 먹는 식품을 넣어 두면 고른 식사에 매일 넣고, 나머지 밥·단백질 양을 다시 계산해요. <span id="fWays">넣는 방법은 세 가지예요.</span></p>
   <div class="ftabs" role="tablist" aria-label="식품 넣는 방법">
-    <button type="button" role="tab" id="tb-photo" data-p="photo" aria-selected="false">1. Claude 사진</button>
+    <button type="button" role="tab" id="tb-photo" data-p="photo" aria-selected="false">1. 사진으로 읽기</button>
     <button type="button" role="tab" id="tb-mfds" data-p="mfds" aria-selected="true">2. 식약처 검색</button>
     <button type="button" role="tab" id="tb-own" data-p="own" aria-selected="false">3. 직접 입력</button>
   </div>
   <div class="fpanel" id="fp-photo" role="tabpanel" hidden>
-    <p class="fhint" id="fPhotoLead">포장의 영양성분표를 찍으면 Claude가 숫자를 읽어 아래 칸을 채워요.</p>
-    <div class="ftools"><button class="btn" id="fPhoto" type="button" hidden>영양성분표 사진 고르기</button></div>
-    <p class="fhint" id="fPhotoNo">지금 이 화면에서는 사진 읽기를 쓸 수 없어요. Claude에 로그인한 상태로 이 페이지를 열면 버튼이 나타나요. 로그인 없이는 식약처 검색이나 직접 입력을 쓰면 돼요.</p>
+    <p class="fhint">포장의 영양성분표 사진을 찍거나 고르면, 숫자를 읽어 아래 칸을 채워요.</p>
+    <div class="ftools"><button class="btn" id="fPhoto" type="button">영양성분표 사진 찍기·고르기</button></div>
     <input id="fFile" type="file" accept="image/*" hidden>
-    <p class="fhint" id="fOcrHint" hidden>사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
-    <p class="fhint" id="fPhotoHint">사진 읽기는 Anthropic의 AI인 Claude가 하고, 쓰는 사람 본인의 Claude 사용량이 들어가요. 읽은 값은 틀릴 수 있으니 저장 전에 영양성분표와 맞춰 보세요.</p>
-    <p class="fhint" id="fPhotoTerms">사진 읽기를 쓸 때는 Claude <a href="https://www.anthropic.com/aup" target="_blank" rel="noopener noreferrer">이용 정책</a>과 <a href="https://anthropic.com/legal/terms" target="_blank" rel="noopener noreferrer">이용약관</a>이 적용돼요. 이 페이지는 개인이 만든 무료 도구이고 Anthropic이 만들거나 보증한 것이 아니에요.</p>
+    <p class="fhint" id="fOcrHint">사진은 폰 밖으로 보내지 않고, 폰 안에서 글자를 읽어요. 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요. 표가 화면에 꽉 차게, 밝고 반듯하게 찍을수록 잘 읽어요. 읽은 값은 틀릴 수 있으니 저장 전에 꼭 영양성분표와 맞춰 보세요.</p>
   </div>
   <div class="fpanel" id="fp-mfds" role="tabpanel">
-    <p class="fhint">포장 없는 식재료(닭가슴살, 고구마, 달걀 등)는 식약처 자료에서 골라요. 로그인 없이 돼요.</p>
+    <p class="fhint">포장 없는 식재료(닭가슴살, 고구마, 달걀 등)는 식약처 자료에서 골라요.</p>
     <div class="fsearch">
       <label>식품 찾기<input id="fq" type="search" placeholder="예: 닭가슴살, 고구마" autocomplete="off"></label>
       <label>한 번 먹는 양 (g)<input id="fg" type="number" inputmode="decimal" min="1" max="2000" step="any" value="100"></label>
@@ -532,7 +529,7 @@ body.lock{overflow:hidden}
     <p class="fhint">자료: 식품의약품안전처 전국통합식품영양성분정보(원재료성식품) 표준데이터, 공공데이터포털, 100g 기준(농촌진흥청 국가표준식품성분표 값). 목록에 없는 식품은 직접 입력해 주세요.</p>
   </div>
   <div class="fpanel" id="fp-own" role="tabpanel" hidden>
-    <p class="fhint">숫자를 알고 있으면 바로 넣어요. 로그인 없이 돼요.</p>
+    <p class="fhint">숫자를 알고 있으면 바로 넣어요.</p>
     <div class="ftools"><button class="btn" id="fNew" type="button">새 식품 입력</button></div>
   </div>
   <div class="fmsg" id="fMsg" aria-live="polite"></div>
@@ -656,8 +653,6 @@ body.lock{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
-const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // ---- 체중으로 자동 조정: dp-autoAdj {kcal, lastAt, history} ----
@@ -1103,7 +1098,6 @@ $("adjOk").addEventListener("click",()=>{const a=getAdj(),h=a.history[a.history.
 $("adjReset").addEventListener("click",()=>{const a=getAdj();a.kcal=0;for(const h of a.history)h.seen=1;put("dp-autoAdj",a);draw()});
 $("autoOn").addEventListener("change",()=>{put("dp-autoOn",$("autoOn").checked?1:0);draw()});
 $("nudgeOn").addEventListener("change",()=>{put("dp-nudgeOn",$("nudgeOn").checked?1:0);drawTodo()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
 $("tray").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;if(b.dataset.alt)openLog(b.dataset.alt);else toggle(b.dataset.id)});
 $("next").addEventListener("click",e=>{const a=e.target.closest("button[data-alt]");if(a){openLog(a.dataset.alt);return}const b=e.target.closest("button[data-id]");if(b)toggle(b.dataset.id)});
 $("plan").addEventListener("click",e=>{
@@ -1117,7 +1111,6 @@ $("reset").addEventListener("click",()=>{roll();done={};put(dkey,done);draw()});
 
 const msg=t=>{$("msg").textContent=t};
 const copyText=async t=>{
-  try{if(APP&&APP.copy&&APP.copy(t))return true}catch(e){}
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}
   try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return !!ok}catch(e){return false}
 };
@@ -1507,44 +1500,12 @@ $("fRes").addEventListener("click",e=>{
 const ftab=name=>{for(const t of ["photo","mfds","own"]){$("tb-"+t).setAttribute("aria-selected",String(t===name));$("fp-"+t).hidden=t!==name}};
 for(const t of ["photo","mfds","own"])$("tb-"+t).addEventListener("click",()=>ftab(t));
 drawRes();
-if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어요
-  $("tb-photo").textContent="1. 사진으로 읽기";
-  $("fPhotoLead").textContent="포장의 영양성분표 사진을 찍거나 고르면, 숫자를 읽어 아래 칸을 채워요.";
-  $("fPhoto").hidden=false;$("fPhoto").textContent="영양성분표 사진 찍기·고르기";
-  for(const id of ["fPhotoNo","fPhotoHint","fPhotoTerms"])$(id).hidden=true;
-  $("fOcrHint").hidden=false;
-  if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요.","");
-  for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
-}
-let sample=null,busy=false;
-const shrink=file=>new Promise((ok,no)=>{
-  const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?ok(b):no(new Error("img")),"image/jpeg",0.85)};
-  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("img"))};
-  img.src=url;
-});
-const ASK=`사진은 식품 포장의 영양성분표예요. 표에 적힌 숫자만 읽어서 JSON 하나로만 답하세요. 다른 글은 쓰지 마세요.
-형식: {"ok":true,"name":"제품 이름(보이면, 없으면 빈 문자열)","unit":"한 번 먹는 양 설명, 예: 1개 40g 또는 100g","kcal":숫자,"protein":숫자,"carb":숫자,"fat":숫자,"basis":"표가 어떤 양 기준인지 그대로, 예: 1회 제공량 40g, 100g당, 총 내용량"}
-규칙: 표에 1회 제공량 값이 있으면 그 값을, 없으면 총 내용량 값을, 그것도 없으면 100g(또는 100ml)당 값을 쓰고 unit에 그 양을 적으세요. 읽을 수 없는 값은 null. 숫자는 단위 없이 숫자로. 영양성분표가 아니거나 숫자를 읽을 수 없으면 {"ok":false,"why":"짧은 이유"}.`;
+let busy=false;
 $("fPhoto").addEventListener("click",()=>{if(!busy)$("fFile").click()});
-$("fFile").addEventListener("change",async()=>{
+$("fFile").addEventListener("change",()=>{
   const file=$("fFile").files&&$("fFile").files[0];$("fFile").value="";
   if(!file||busy)return;
-  if(!sample){if(APP||WEB)ocrRead(file);return}
-  busy=true;$("fPhoto").disabled=true;fmsg("사진을 읽는 중이에요…");
-  try{
-    const blob=await shrink(file);
-    const v=await sample.json(ASK,{images:[blob]});
-    if(!v||typeof v!=="object"||v.ok===false){fmsg("영양성분표를 읽지 못했어요"+(v&&typeof v.why==="string"?" ("+v.why.slice(0,60)+")":"")+". 표가 잘 보이게 다시 찍거나 직접 입력해 주세요.")}
-    else{
-      const nv=x=>x===null||x===undefined||x===""||!isFinite(+x)?"":Math.round(+x*10)/10;
-      editId=null;
-      openForm({name:typeof v.name==="string"?v.name.slice(0,30):"",unit:typeof v.unit==="string"?v.unit.slice(0,20):"",k:nv(v.kcal),p:nv(v.protein),c:nv(v.carb),f:nv(v.fat),meal:0,qty:1},"사진에서 읽은 값이에요. 저장 전에 영양성분표와 맞는지 한 번 확인해 주세요.");
-      fmsg("읽었어요"+(typeof v.basis==="string"?" ("+v.basis.slice(0,30)+" 기준)":"")+". 값을 확인하고 넣을 식사를 고른 뒤 저장해 주세요.");
-    }
-  }catch(err){
-    fmsg(err&&err.code==="rate_limited"?"지금은 사진 읽기를 많이 써서 잠시 뒤에 다시 해 주세요.":err&&err.code==="not_granted"?"사진 읽기를 허용하지 않아서 읽지 못했어요. 직접 입력할 수 있어요.":"사진을 읽지 못했어요. 다시 해 보거나 직접 입력해 주세요.");
-  }finally{busy=false;$("fPhoto").disabled=false}
+  ocrRead(file);
 });
 
 // ---- 사진 속 영양성분표를 폰 안에서 읽기 (앱·웹 앱, PaddleOCR 모델 + onnxruntime-web) ----
@@ -1732,7 +1693,7 @@ function parseLabel(raw){
 async function ocrRead(file){
   busy=true;$("fPhoto").disabled=true;fmsg("사진을 준비하는 중이에요…");
   ocrLog=m=>{
-    if(m.status==="load")fmsg("글자 읽는 도구를 준비하는 중이에요"+(APP?"":" (처음 한 번만 약 20MB를 내려받아요)")+"… "+Math.round((m.progress||0)*100)+"%");
+    if(m.status==="load")fmsg("글자 읽는 도구를 준비하는 중이에요 (처음 한 번만 약 20MB를 내려받아요)… "+Math.round((m.progress||0)*100)+"%");
     else if(m.status==="init")fmsg("글자 읽는 도구를 켜는 중이에요…");
     else if(m.status==="read")fmsg("글자를 읽는 중이에요… "+Math.round((m.progress||0)*100)+"%");
   };
@@ -1754,7 +1715,7 @@ async function ocrRead(file){
     openForm({name:"",unit:v.unit.slice(0,20),k:v.kcal===null?"":v.kcal,p:v.p===null?"":v.p,c:v.c===null?"":v.c,f:v.f===null?"":v.f,meal:0,qty:1},notes.join(" "));
     fmsg(got+"개 값을 읽었어요"+(v.unit?" ("+v.unit+" 기준)":"")+". 확인하고 넣을 식사를 고른 뒤 저장해 주세요.");
   }catch(err){
-    fmsg(err&&err.message==="img"?"사진을 열지 못했어요. 다른 사진으로 해 보세요.":APP?"글자를 읽지 못했어요. 한 번 더 해 보거나, 직접 입력해 주세요.":"글자를 읽지 못했어요. 인터넷이 되는 곳에서 한 번 더 해 보거나, 직접 입력해 주세요.");
+    fmsg(err&&err.message==="img"?"사진을 열지 못했어요. 다른 사진으로 해 보세요.":"글자를 읽지 못했어요. 인터넷이 되는 곳에서 한 번 더 해 보거나, 직접 입력해 주세요.");
     ocrS=null;
   }finally{
     ocrLog=null;busy=false;$("fPhoto").disabled=false;
@@ -1762,12 +1723,6 @@ async function ocrRead(file){
   }
 }
 drawFoods();
-(async()=>{try{
-  const w=window.claude;if(!w||typeof w.use!=="function")return;
-  const s=await w.use("sample");if(!s)return;
-  const lim=typeof s.limits==="function"?await s.limits():null;
-  if(lim&&lim.images){sample=s;$("fPhoto").hidden=false;$("fPhotoNo").hidden=true;ftab("photo")}
-}catch(e){}})();
 
 // ---- extras: water, weight, shopping, image ----
 const ymd=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -2235,8 +2190,7 @@ async function makeImage(){
   x.fillStyle="#5d636b";x.font="500 14px "+FONT;x.fillText("의료 조언이 아니에요. 계산값은 어림값이에요.",pad,y+24);
   return await new Promise(ok=>c.toBlob(ok,"image/png"));
 }
-let imgUrl=null,dlns=null,lastFile=null;
-(async()=>{try{const w=window.claude;if(w&&typeof w.use==="function")dlns=await w.use("downloads")}catch(e){}})();
+let imgUrl=null,lastFile=null;
 const showImg=(blob,t)=>{$("imgShare").hidden=true;if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=URL.createObjectURL(blob);$("imgOut").src=imgUrl;$("imgBox").hidden=false;$("imgMsg").textContent=t;$("imgBox").scrollIntoView({behavior:"smooth",block:"start"})};
 const LONG="휴대폰에서는 이미지를 길게 눌러 사진에 저장할 수 있어요.";
 $("saveImg").addEventListener("click",async()=>{
@@ -2245,26 +2199,14 @@ $("saveImg").addEventListener("click",async()=>{
     const blob=await makeImage();
     if(!blob){alert("내 정보를 먼저 채워 주세요.");return}
     const name="나의한끼_"+ymd(new Date())+"_"+(day==="rest"?"쉬는날":"운동하는날")+".png";
-    if(APP&&APP.saveImage){
-      let ok=false;
-      try{const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob)});ok=APP.saveImage(b64,name)}catch(e){}
-      showImg(blob,ok?"사진 앱(갤러리)의 '나의한끼' 폴더에 저장했어요.":"이 기기에서는 바로 저장하지 못했어요. 화면을 캡처해서 저장해 주세요.");return;
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      lastFile=file;
+      try{await navigator.share({files:[file]});return}
+      catch(e){showImg(blob,e&&e.name==="AbortError"?"저장을 취소했어요. 아래 '사진에 저장'을 다시 누를 수 있어요.":"아래 '사진에 저장'을 누르고 공유 창에서 '이미지 저장'을 고르세요. "+LONG);$("imgShare").hidden=false;return}
     }
-    if(WEB){
-      const file=new File([blob],name,{type:"image/png"});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        lastFile=file;
-        try{await navigator.share({files:[file]});return}
-        catch(e){showImg(blob,e&&e.name==="AbortError"?"저장을 취소했어요. 아래 '사진에 저장'을 다시 누를 수 있어요.":"아래 '사진에 저장'을 누르고 공유 창에서 '이미지 저장'을 고르세요. "+LONG);$("imgShare").hidden=false;return}
-      }
-      try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}
-      showImg(blob,"이미지를 내려받았어요. 안 보이면 "+LONG+" 컴퓨터에서는 이미지를 오른쪽 클릭해 저장하세요.");return;
-    }
-    if(dlns){
-      try{await dlns.save({filename:name,data:blob});$("imgBox").hidden=true;return}
-      catch(e){const c=e&&e.code;if(c==="declined"){showImg(blob,"저장을 취소했어요. "+LONG);return}if(c==="rate_limited"){showImg(blob,"잠시 뒤에 다시 눌러 주세요. "+LONG);return}}
-    }
-    showImg(blob,"이 화면에서는 파일로 바로 저장할 수 없어요. "+LONG+" 컴퓨터에서는 이미지를 오른쪽 클릭해 저장하세요.");
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}
+    showImg(blob,"이미지를 내려받았어요. 안 보이면 "+LONG+" 컴퓨터에서는 이미지를 오른쪽 클릭해 저장하세요.");return;
   }catch(e){alert("이미지를 만들지 못했어요. 화면을 캡처해서 저장해 주세요.")}
   finally{btn.disabled=false}
 });
