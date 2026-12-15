@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나의 한끼">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-build" content="35659eddc2df">
+<meta name="app-build" content="42e0117eba5b">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
@@ -280,6 +280,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .sh3{font-size:16px;font-weight:700;margin:22px 0 4px}
 .tools2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bklast{font-size:14px;font-weight:600;margin:4px 0 10px}.bkask{margin-top:12px;padding:14px;border-radius:14px;background:var(--warnBg)}.bkask p{margin:0 0 10px;font-weight:600;color:var(--warn)}
+.adv{border-top:1px solid var(--border);padding-top:4px}.adv summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:12px 0}.adv>.form{margin-top:8px}.adv>.mini{margin:0 0 4px}
+.mkplan{width:100%;margin-top:16px;min-height:50px}
+.defnote{display:block;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.5;color:var(--text-sub);background:var(--field);border:0;border-radius:12px;padding:10px 12px;margin:0 0 12px;cursor:pointer}
 .other{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}.other summary{cursor:pointer;font-weight:600;color:var(--text-sub);padding:6px 0}
 .lgmore{margin-top:12px}.duo.lgmore .btn{font-size:14px;line-height:1.3;padding:10px 8px;white-space:normal;background:var(--field);border-color:var(--border)}
 .form label.lgsave{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-main);min-height:44px}.lgpick .form .lgsave input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;flex:none;accent-color:var(--primary);margin:0}
@@ -350,6 +353,7 @@ body.lock{overflow:hidden}
   <h1 class="hero" id="hero">나의 한끼</h1>
   <div class="card need" id="needSetup" hidden><p id="needMsg"></p><button class="btn primary" type="button" data-open="setup">내 정보 채우기</button></div>
   <div id="planArea">
+    <button class="defnote" type="button" id="defNote" hidden>기본값으로 만든 식단이에요. 운동 시간·식사 시간은 '내 정보 → 고급 설정'에서 바꿀 수 있어요.</button>
     <div class="tray" id="tray" aria-label="오늘 식사, 누르면 먹음 체크"></div>
     <div class="stats">
       <div class="row"><div class="lab"><span>칼로리</span><b id="kc"></b></div><div class="track"><div class="fill" id="kcf"></div></div></div>
@@ -431,47 +435,53 @@ body.lock{overflow:hidden}
 <section class="sheet" id="sh-setup" role="dialog" aria-modal="true" aria-labelledby="sh-setup-t" hidden>
   <div class="shead"><h2 id="sh-setup-t">내 정보</h2><button class="btn close" type="button" data-close>닫기</button></div>
   <div class="sbody">
-    <p class="mini lead">입력하면 식단이 바로 바뀌어요. 입력값은 이 브라우저에만 저장돼요.</p>
+    <p class="mini lead">아래 6개만 넣으면 식단이 나와요. 입력값은 이 기기에만 저장돼요.</p>
   <form class="form" id="form">
     <label>성별<select id="f-sex"><option value="m">남성</option><option value="f">여성</option></select></label>
     <label>나이<input id="f-age" type="number" placeholder="0" inputmode="numeric" min="10" max="90"></label>
     <label>키 (cm)<input id="f-ht" type="number" placeholder="0" inputmode="decimal" min="130" max="210"></label>
     <label>체중 (kg)<input id="f-wt" type="number" placeholder="0" inputmode="decimal" min="35" max="200" step="0.1"></label>
-    <label>평소 활동량 (운동 빼고)<select id="f-act"><option value="1.2">주로 앉아서 지내요</option><option value="1.4">서서 많이 움직여요</option><option value="1.6">몸 쓰는 일을 해요</option></select></label>
+    <label>목표 체중 (kg)<input id="f-gw" type="number" inputmode="decimal" min="35" max="200" step="0.1" placeholder="0"></label>
     <label>주당 운동일<select id="f-days"><option value="0">0일</option><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option><option value="6">6일</option><option value="7">7일</option></select></label>
-    <label>목표<select id="f-goal"><option value="300">천천히 감량</option><option value="500">감량</option><option value="0">유지</option><option value="kg">주당 kg 직접 정하기</option></select></label>
-    <label>목표 체중 (kg, 선택)<input id="f-gw" type="number" inputmode="decimal" min="35" max="200" step="0.1" placeholder="비워도 돼요"></label>
-    <label id="l-wk" hidden>일주일 감량 목표 (kg)<input id="f-wk" type="number" inputmode="decimal" min="0.1" max="5" step="0.1" placeholder="예: 0.5"></label>
-    <label>일어나는 시간<input id="f-wake" type="time"></label>
-    <label>운동 시작 시간<input id="f-ex" type="time"></label>
-    <label class="full">운동 종류<select id="f-etype"><option value="cardio">유산소</option><option value="weight">근력</option><option value="both">유산소 + 근력</option></select></label>
-    <label id="l-cmin">유산소 시간 (분)<input id="f-cmin" type="number" placeholder="0" inputmode="numeric" min="5" max="180" step="5"></label>
-    <label id="l-cint">유산소 강도<select id="f-cint"><option value="1">가볍게 (걷기)</option><option value="2">보통 (빠른 걷기)</option><option value="3">힘들게 (달리기)</option></select></label>
-    <label id="l-wmin">근력 시간 (분)<input id="f-wmin" type="number" placeholder="0" inputmode="numeric" min="10" max="180" step="5"></label>
-    <label id="l-wint">근력 강도<select id="f-wint"><option value="1">가볍게 (맨몸)</option><option value="2">보통 (일반 헬스)</option><option value="3">힘들게 (고중량)</option></select></label>
-    <label>내 기초대사량 (kcal, 선택)<input id="f-bmr" type="number" inputmode="numeric" min="800" max="4000" step="10" placeholder="비우면 자동 계산"></label>
-    <label>하루 식사 횟수<select id="f-n"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
-    <label id="l-m1">식사 1 시간<input id="f-m1" type="time"></label>
-    <label id="l-m2">식사 2 시간<input id="f-m2" type="time"></label>
-    <label id="l-m3">식사 3 시간<input id="f-m3" type="time"></label>
-    <label id="l-m4">식사 4 시간<input id="f-m4" type="time"></label>
-    <label id="l-m5">식사 5 시간<input id="f-m5" type="time"></label>
-    <label>하루 간식 횟수<select id="f-sc"><option value="0">0번</option><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
-    <button class="btn" type="button" id="snRec">간식 추천 시간으로</button>
-    <label id="l-t1">간식 1 시간<input id="f-t1" type="time"></label>
-    <label id="l-y1">간식 1 종류<select id="f-y1"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
-    <label id="l-t2">간식 2 시간<input id="f-t2" type="time"></label>
-    <label id="l-y2">간식 2 종류<select id="f-y2"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
-    <label id="l-t3">간식 3 시간<input id="f-t3" type="time"></label>
-    <label id="l-y3">간식 3 종류<select id="f-y3"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
-    <label id="l-t4">간식 4 시간<input id="f-t4" type="time"></label>
-    <label id="l-y4">간식 4 종류<select id="f-y4"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
-    <label id="l-t5">간식 5 시간<input id="f-t5" type="time"></label>
-    <label id="l-y5">간식 5 종류<select id="f-y5"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
-    <label>쉐이크 1회 단백질 (g)<input id="f-shp" type="number" inputmode="numeric" min="5" max="60" step="1"></label>
-    <label>쉐이크 1회 칼로리 (kcal)<input id="f-shk" type="number" inputmode="numeric" min="30" max="400" step="5"></label>
-    <p class="mini full" id="snNote">추천 시간은 식사와 운동 사이 빈 시간을 고르게 나눠서 정해요. 운동 전·후 쉐이크는 운동하는 날 자동으로 들어가요. 쉐이크 값은 제품 라벨의 1회 제공량을 넣어 주세요.</p>
+    <details class="adv full" id="adv"><summary>고급 설정 (선택)</summary>
+    <p class="mini">운동 종류·시간, 식사 시간, 간식은 헬스하는 사람 기준으로 미리 넣어 뒀어요. 필요한 것만 바꾸세요.</p>
+    <div class="form">
+      <label>목표<select id="f-goal"><option value="300">천천히 감량</option><option value="500">감량</option><option value="0">유지</option><option value="kg">주당 kg 직접 정하기</option></select></label>
+      <label id="l-wk" hidden>일주일 감량 목표 (kg)<input id="f-wk" type="number" inputmode="decimal" min="0.1" max="5" step="0.1" placeholder="예: 0.5"></label>
+      <label>평소 활동량 (운동 빼고)<select id="f-act"><option value="1.2">주로 앉아서 지내요</option><option value="1.4">서서 많이 움직여요</option><option value="1.6">몸 쓰는 일을 해요</option></select></label>
+      <label>일어나는 시간<input id="f-wake" type="time"></label>
+      <label>운동 시작 시간<input id="f-ex" type="time"></label>
+      <label class="full">운동 종류<select id="f-etype"><option value="cardio">유산소</option><option value="weight">근력</option><option value="both">유산소 + 근력</option></select></label>
+      <label id="l-cmin">유산소 시간 (분)<input id="f-cmin" type="number" placeholder="0" inputmode="numeric" min="5" max="180" step="5"></label>
+      <label id="l-cint">유산소 강도<select id="f-cint"><option value="1">가볍게 (걷기)</option><option value="2">보통 (빠른 걷기)</option><option value="3">힘들게 (달리기)</option></select></label>
+      <label id="l-wmin">근력 시간 (분)<input id="f-wmin" type="number" placeholder="0" inputmode="numeric" min="10" max="180" step="5"></label>
+      <label id="l-wint">근력 강도<select id="f-wint"><option value="1">가볍게 (맨몸)</option><option value="2">보통 (일반 헬스)</option><option value="3">힘들게 (고중량)</option></select></label>
+      <label>내 기초대사량 (kcal, 선택)<input id="f-bmr" type="number" inputmode="numeric" min="800" max="4000" step="10" placeholder="비우면 자동 계산"></label>
+      <label>하루 식사 횟수<select id="f-n"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
+      <label id="l-m1">식사 1 시간<input id="f-m1" type="time"></label>
+      <label id="l-m2">식사 2 시간<input id="f-m2" type="time"></label>
+      <label id="l-m3">식사 3 시간<input id="f-m3" type="time"></label>
+      <label id="l-m4">식사 4 시간<input id="f-m4" type="time"></label>
+      <label id="l-m5">식사 5 시간<input id="f-m5" type="time"></label>
+      <label>하루 간식 횟수<select id="f-sc"><option value="0">0번</option><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
+      <button class="btn" type="button" id="snRec">간식 추천 시간으로</button>
+      <label id="l-t1">간식 1 시간<input id="f-t1" type="time"></label>
+      <label id="l-y1">간식 1 종류<select id="f-y1"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+      <label id="l-t2">간식 2 시간<input id="f-t2" type="time"></label>
+      <label id="l-y2">간식 2 종류<select id="f-y2"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+      <label id="l-t3">간식 3 시간<input id="f-t3" type="time"></label>
+      <label id="l-y3">간식 3 종류<select id="f-y3"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+      <label id="l-t4">간식 4 시간<input id="f-t4" type="time"></label>
+      <label id="l-y4">간식 4 종류<select id="f-y4"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+      <label id="l-t5">간식 5 시간<input id="f-t5" type="time"></label>
+      <label id="l-y5">간식 5 종류<select id="f-y5"><option value="sh">단백질 쉐이크</option><option value="yo">요거트 + 쉐이크</option><option value="gy">그릭요거트 150g</option><option value="egg">삶은 달걀 2개</option><option value="soy">무가당 두유 1팩</option></select></label>
+      <label>쉐이크 1회 단백질 (g)<input id="f-shp" type="number" inputmode="numeric" min="5" max="60" step="1"></label>
+      <label>쉐이크 1회 칼로리 (kcal)<input id="f-shk" type="number" inputmode="numeric" min="30" max="400" step="5"></label>
+      <p class="mini full" id="snNote">추천 시간은 식사와 운동 사이 빈 시간을 고르게 나눠서 정해요. 운동 전·후 쉐이크는 운동하는 날 자동으로 들어가요. 쉐이크 값은 제품 라벨의 1회 제공량을 넣어 주세요.</p>
+    </div></details>
   </form>
+    <button class="btn primary mkplan" type="button" id="makePlan">내 식단 만들기</button>
+    <p class="mini" id="mkMsg" aria-live="polite"></p>
     <div class="res"><span>하루 목표 (운동하는 날)</span><b><span id="gk">-</span>kcal, 단백질 <span id="gp">-</span></b><small>쉬는 날 <span id="gkr">-</span>kcal, 예상 감량 속도 <span id="gr">-</span></small></div>
   <div class="energy" id="energy" hidden>
     <div><b id="e-bmr">-</b><span id="e-bmrl">내 기초대사량</span></div>
@@ -640,16 +650,16 @@ const APP=window.DietApp||null; // 안드로이드 앱 안에서만 있어요
 const WEB=document.documentElement.dataset.host==="web"; // 사파리용 웹 앱(web/ 빌드)
 const get=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={bmr:"",sex:"m",age:"",ht:"",wt:"",gw:"",act:"1.2",days:"0",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"",cint:"2",wmin:"",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
+const DEF={bmr:"",sex:"m",age:"",ht:"",wt:"",gw:"",act:"1.2",days:"0",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"weight",cmin:"",cint:"2",wmin:"60",wint:"2",n:"3",m1:"08:00",m2:"12:30",m3:"19:30",m4:"",m5:"",sc:"2",t1:"16:00",t2:"21:30",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
+// 예전 기본값: 저장된 기록에 빠진 칸은 이 값으로 채워서 예전과 똑같이 보이게 해요
+const OLD_DEF={bmr:"",sex:"m",age:"35",ht:"173",wt:"75",gw:"",act:"1.2",days:"4",goal:"500",wk:"0.5",wake:"07:00",ex:"18:30",etype:"both",cmin:"20",cint:"2",wmin:"40",wint:"2",n:"2",m1:"12:30",m2:"20:00",m3:"",m4:"",m5:"",sc:"2",t1:"",t2:"",t3:"",t4:"",t5:"",y1:"sh",y2:"yo",y3:"sh",y4:"sh",y5:"sh",shp:"25",shk:"130"};
 const PRE={1:["13:00"],2:["12:30","20:00"],3:["08:00","12:30","19:30"],4:["08:00","12:00","16:00","20:00"],5:["07:30","10:30","13:30","16:30","20:00"]};
 const FIELDS=Object.keys(DEF);
 const TIME=/^\d{2}:\d{2}$/;
 const toMin=t=>{if(!TIME.test(t))return null;const[h,m]=t.split(":").map(Number);return h*60+m};
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
-const fix=o=>{const s={...DEF};if(o&&typeof o==="object"){for(const k of FIELDS)if(o[k]!==undefined&&o[k]!==null&&String(o[k]).length<8)s[k]=String(o[k]);
+const fix=o=>{const old=o&&typeof o==="object";const s={...(old?OLD_DEF:DEF)};if(old){for(const k of FIELDS)if(o[k]!==undefined&&o[k]!==null&&String(o[k]).length<8)s[k]=String(o[k]);
   // 예전 기록: 운동 시간 하나만 있던 때는 근력 운동으로 옮겨요
-  if(o.cmin===undefined&&o.wmin===undefined){s.cmin="20";s.wmin="40"}
-  if(o.days===undefined)s.days="4";
   if(o.etype===undefined&&o.dur!==undefined&&+o.dur>0){s.etype="weight";s.wmin=String(Math.round(+o.dur))}
   // 예전 기록: 식사 1~2번이면 아침 쉐이크와 간식 1번이 자동으로 들어갔어요. 같은 모양으로 옮겨요.
   if(o.sc===undefined){const n=+s.n||2;s.sc=n<=2?"2":"0";s.y1="sh";s.y2=o.snack==="none"?"sh":(SNKT[o.snack]?o.snack:"yo");if(o.snack==="none"&&n<=2)s.sc="1"}}
@@ -846,9 +856,25 @@ const fillRec=()=>{const R=recSnacks(set,+set.sc||0);for(let i=1;i<=5;i++){set["
 $("snRec").addEventListener("click",()=>{fillRec();put("dp-set",set);showMeals();draw()});
 // 간식 시간이 비어 있으면 추천 시간으로 채워 둬요
 const fillEmptyTimes=()=>{const R=recSnacks(set,+set.sc||0);let ch=0;for(let i=1;i<=5;i++)if(!set["t"+i]&&R[i-1]){set["t"+i]=R[i-1];ch=1}if(ch&&get("dp-set",null))put("dp-set",set)};
+// 목표: 고급 설정에서 직접 고르기 전까지는 목표 체중으로 정해요 (체중보다 낮으면 감량, 아니면 유지)
+function autoGoal(){if(get("dp-goalManual",0))return false;const g=+set.gw,w=+set.wt,v=g>0&&w>0&&g>=w?"0":"500";if(set.goal===v)return false;set.goal=v;return true}
+// 예전부터 쓰던 사람은 목표를 직접 고른 것으로 보고, 고급 설정을 펼쳐 둬요
+function migrate(){if(get("dp-set",null)===null)return;if(get("dp-goalManual",null)===null)put("dp-goalManual",1);if(get("dp-advTouched",null)===null)put("dp-advTouched",1)}
+if(firstRun){put("dp-goalManual",0);put("dp-advTouched",0)}else migrate();
+const advOpen=()=>{$("adv").open=!!get("dp-advTouched",1)};
+advOpen();
 fillEmptyTimes();
 for(const k of ids)$("f-"+k).value=set[k];
 showMeals();
+$("makePlan").addEventListener("click",()=>{
+  const r=calc(set);let m="";
+  if(!(+set.age>0&&+set.ht>0&&+set.wt>0))m="나이, 키, 체중을 넣어 주세요.";
+  else if(!(+set.gw>0))m="목표 체중을 넣어 주세요. 지금 체중을 유지하려면 같은 숫자를 넣으면 돼요.";
+  else if(r.err||r.stop)m=r.err||r.stop;
+  if(m){$("mkMsg").textContent=m;return}
+  $("mkMsg").textContent="";put("dp-set",set);closeSheet();pgGo(0);draw();
+});
+$("defNote").addEventListener("click",()=>{$("adv").open=true;openSheet("setup")});
 const setToday=()=>{$("today").textContent=d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})};
 setToday();
 // 날짜가 바뀌면(자정) 오늘 기록 키를 새 날로 옮겨요
@@ -858,7 +884,7 @@ function roll(){
   lkey="dp-log-"+dk(d);flog=getLog(lkey);
   wkey="dp-water-"+dk(d);water=getWater();shopKey=mkShop();setToday();return true;
 }
-function draw(){roll();draw0();extra()}
+function draw(){roll();if(get("dp-set",null)!==null&&autoGoal()){put("dp-set",set);$("f-goal").value=set.goal;showMeals()}draw0();extra()}
 function draw0(){
   const r=calc(set);
   const warnsLive=$("warns"),warns=document.createElement("div");
@@ -875,6 +901,7 @@ function draw0(){
     return;
   }
   area.hidden=false;$("energy").hidden=$("enote").hidden=false;$("needSetup").hidden=true;
+  $("defNote").hidden=!!get("dp-advTouched",1);
   $("e-bmr").textContent=Math.round(r.bmr).toLocaleString()+" kcal";
   $("e-bmrl").textContent="내 기초대사량 ("+(r.own?"직접 넣은 값":"자동 계산")+")";
   $("e-ex").textContent="약 "+r.exK.toLocaleString()+" kcal";
@@ -933,6 +960,10 @@ function draw0(){
 $("form").addEventListener("submit",e=>e.preventDefault());
 $("form").addEventListener("input",e=>{
   for(const k of ids)set[k]=$("f-"+k).value;
+  if(e.target.id==="f-goal")put("dp-goalManual",1);
+  if(e.target.closest&&e.target.closest("#adv"))put("dp-advTouched",1);
+  if(autoGoal())$("f-goal").value=set.goal;
+  $("mkMsg").textContent="";
   if(e.target.id==="f-n"){const t=PRE[+set.n]||PRE[2];for(let i=1;i<=5;i++){set["m"+i]=t[i-1]||"";$("f-m"+i).value=set["m"+i]}}
   // 식사 횟수·간식 횟수가 바뀌면 간식 시간을 새로 추천해요
   if(e.target.id==="f-n"||e.target.id==="f-sc")fillRec();
@@ -1023,10 +1054,11 @@ function applyData(data){
   return n;
 }
 // 나중에 더한 키: 키 이름 → 값 확인 함수 (맞지 않으면 undefined)
-const EXTRA={};
+const b01=v=>v===0||v===1?v:undefined;
+const EXTRA={"dp-goalManual":b01,"dp-advTouched":b01};
 // 저장소에서 다시 읽어 화면 상태를 맞춰요
 function reloadState(){
-  set=fix(get("dp-set",null));foods=fixFoods(get("dp-foods",[]));wlog=fixLog(get("dp-wlog",[]));
+  migrate();advOpen();set=fix(get("dp-set",null));foods=fixFoods(get("dp-foods",[]));wlog=fixLog(get("dp-wlog",[]));
   fillEmptyTimes();for(const k of ids)$("f-"+k).value=set[k];
   editId=null;$("fForm").hidden=true;showMeals();drawFoods();
   done=get(dkey,{});if(!done||typeof done!=="object")done={};
@@ -1116,7 +1148,7 @@ $("wipe").addEventListener("click",()=>{
   if(!armed){armed=1;$("wipe").textContent="한 번 더 누르면 모두 지워져요";setTimeout(()=>{armed=0;$("wipe").textContent="모든 기록 지우기"},5000);return}
   armed=0;$("wipe").textContent="모든 기록 지우기";
   try{for(const k of allKeys())localStorage.removeItem(k)}catch(e){}
-  drawBk();set={...DEF};done={};flog=[];foods=[];wlog=[];water=0;editId=null;fillEmptyTimes();$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
+  put("dp-goalManual",0);put("dp-advTouched",0);advOpen();drawBk();set={...DEF};done={};flog=[];foods=[];wlog=[];water=0;editId=null;fillEmptyTimes();$("fForm").hidden=true;for(const k of ids)$("f-"+k).value=set[k];showMeals();drawFoods();
   msg("입력값, 체크 기록, 체중 기록을 모두 지웠어요.");draw();
 });
 
@@ -1388,7 +1420,6 @@ if(APP||WEB){ // 앱과 웹 앱은 Claude 대신 폰 안에서 글자를 읽어�
   $("fOcrHint").hidden=false;
   if(APP)$("fOcrHint").textContent=$("fOcrHint").textContent.replace(" 처음 한 번은 글자 읽는 도구(약 20MB)를 내려받으니 와이파이에서 해 보세요.","");
   for(const el of document.querySelectorAll(".fhint"))if(el.textContent.includes("로그인 없이 돼요"))el.textContent=el.textContent.replace(" 로그인 없이 돼요.","");
-  $("form").previousElementSibling.textContent="입력하면 식단이 바로 바뀌어요. 입력값은 이 기기에만 저장돼요.";
 }
 let sample=null,busy=false;
 const shrink=file=>new Promise((ok,no)=>{
